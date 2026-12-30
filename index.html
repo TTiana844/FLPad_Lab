@@ -1,0 +1,2193 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FLpad Lab — hudobná produkcia s ovládačom Novation FLpad | Odovzdávací systém s AI hodnotením</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@2.47.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  --color-text-primary: #1A1523;
+  --color-text-secondary: #6B7280;
+  --color-text-tertiary: #9C9BA8;
+  --color-background-primary: #FFFFFF;
+  --color-background-secondary: #F7F6FB;
+  --color-border-primary: #A9A3C7;
+  --color-border-secondary: #C9C5DE;
+  --color-border-tertiary: #E4E1F0;
+  --border-radius-md: 8px;
+  --border-radius-lg: 14px;
+}
+html,body{margin:0;padding:0;background:var(--color-background-secondary);}
+body{padding:1.5rem;max-width:1180px;margin:0 auto;}
+input,select,textarea,button{font-family:var(--font-sans);}
+input[type=text],select,textarea{
+  border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);
+  padding:8px 10px;color:var(--color-text-primary);background:var(--color-background-primary);
+}
+.school-line{font-size:12px;font-weight:500;color:var(--color-text-secondary);margin-bottom:.75rem}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+@media (max-width:720px){
+  body{padding:0.75rem;}
+  .two-col{grid-template-columns:1fr !important;}
+}
+
+/* --- databázové odovzdávanie + učiteľská tabuľka --- */
+input[type=password]{border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);padding:8px 10px;color:var(--color-text-primary);background:var(--color-background-primary);font-size:14px;width:100%}
+.save-note{font-size:12px;margin-top:8px;padding:8px 10px;border-radius:var(--border-radius-md)}
+.sn-ok{background:#E1F5EE;color:#085041}.sn-warn{background:#FAEEDA;color:#854F0B}.sn-bad{background:#FCEBEB;color:#A32D2D}
+.mrow select.mrow-name{flex:1;width:auto;min-width:0}
+.t-bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:12px}
+.t-bar select{max-width:260px}
+.t-login{max-width:360px;margin:30px auto;text-align:center}
+.t-login input{margin:10px 0}
+.mx-wrap{overflow-x:auto;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:var(--color-background-primary)}
+table.mx{border-collapse:collapse;width:100%;font-size:12.5px;min-width:760px}
+.mx th{font-size:10.5px;font-weight:600;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.04em;padding:8px 6px;border-bottom:0.5px solid var(--color-border-tertiary);background:var(--color-background-secondary)}
+.mx td{padding:5px 6px;border-bottom:0.5px solid var(--color-border-tertiary);text-align:center}
+.mx tr:last-child td{border-bottom:0}
+.mx .mx-n{width:28px;color:var(--color-text-secondary);font-size:11px}
+.mx .mx-name{text-align:left;white-space:nowrap;font-weight:500;padding-right:12px}
+.mx .mx-c{cursor:pointer;min-width:38px;font-weight:700}
+.mx .mx-c:hover{background:#EEEDFE}
+.mx .mx-none{color:#C9C5DE;font-weight:400}
+.mx .mx-pend{color:#BA7517}
+.mx .mx-sub{font-size:9px;font-weight:500;color:var(--color-text-secondary);display:block;line-height:1.1}
+.mx .mx-sum{color:var(--color-text-secondary);font-size:12px;font-weight:500}
+.cell-sub{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);padding:10px 12px;margin-bottom:10px}
+.att-row{display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:3px 0;border-bottom:0.5px dashed var(--color-border-tertiary)}
+.att-row:last-child{border-bottom:0}
+.ovr-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:10px 12px;margin-top:6px}
+a[href=""],a[href^="#page="]{display:none!important}
+</style>
+</head>
+<body>
+
+
+<h2 class="sr-only">FLpad Lab — systém odovzdávania cvičení s AI hodnotením pre výučbu hudobnej produkcie s ovládačom Novation FLpad</h2>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);color:var(--color-text-primary)}
+
+.hero-band{border-radius:var(--border-radius-lg);overflow:hidden;margin-bottom:1.5rem;border:0.5px solid #AFA9EC}
+.hero-top{background:#26215C;padding:1.5rem 1.5rem 0;display:grid;grid-template-columns:1fr 220px;gap:1rem;align-items:end}
+.hero-eyebrow{font-size:11px;font-weight:500;letter-spacing:.1em;text-transform:uppercase;color:#AFA9EC;margin-bottom:.5rem}
+.hero-h{font-size:22px;font-weight:500;color:#fff;line-height:1.3;margin-bottom:.5rem}
+.hero-p{font-size:13px;color:#CECBF6;line-height:1.6;margin-bottom:1rem}
+.hero-pills{display:flex;flex-wrap:wrap;gap:6px;padding-bottom:1.25rem}
+.hpill{font-size:11px;font-weight:500;padding:3px 10px;border-radius:99px;display:flex;align-items:center;gap:5px}
+.hpill-teal{background:#0F6E56;color:#9FE1CB}
+.hpill-purple{background:#534AB7;color:#EEEDFE}
+.hpill-amber{background:#633806;color:#FAC775}
+.hpill-book{background:#0C447C;color:#CFE6FB;text-decoration:none;cursor:pointer;transition:background .15s}
+.hpill-book:hover{background:#0F5A9E}
+
+.hero-stats{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding-bottom:1.25rem;align-self:end}
+.hstat{background:#3C3489;border-radius:var(--border-radius-md);padding:10px 12px;text-align:center}
+.hstat-n{font-size:22px;font-weight:500;color:#fff}
+.hstat-l{font-size:11px;color:#AFA9EC;margin-top:2px}
+
+.hero-stripe{background:#534AB7;display:flex;align-items:center;gap:0;overflow:hidden}
+.stripe-item{flex:1;padding:8px 14px;display:flex;align-items:center;gap:8px;border-right:0.5px solid #3C3489;font-size:12px;color:#EEEDFE}
+.stripe-item:last-child{border-right:none}
+.stripe-item i{font-size:15px;color:#AFA9EC;flex-shrink:0}
+
+.tabs{display:flex;gap:2px;margin-bottom:1.25rem;background:var(--color-background-secondary);padding:3px;border-radius:var(--border-radius-md);width:fit-content}
+.tab-btn{font-size:13px;padding:7px 16px;border:none;background:transparent;color:var(--color-text-secondary);cursor:pointer;border-radius:6px;transition:all .15s;font-family:var(--font-sans);display:flex;align-items:center;gap:6px;white-space:nowrap}
+.tab-btn:hover{color:var(--color-text-primary)}
+.tab-btn.active{background:var(--color-background-primary);color:var(--color-text-primary);font-weight:500;border:0.5px solid var(--color-border-tertiary)}
+
+.panel{display:none}.panel.active{display:block}
+.two-col{display:grid;grid-template-columns:225px 1fr;gap:1rem}
+
+.slab{font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--color-text-secondary);padding:0 4px;margin-bottom:8px}
+
+.ex-item{padding:10px 12px;border-radius:var(--border-radius-md);cursor:pointer;border:0.5px solid transparent;transition:all .12s;margin-bottom:3px;display:grid;grid-template-columns:24px 1fr;gap:8px;align-items:start}
+.ex-item:hover{background:var(--color-background-secondary)}
+.ex-item.sel{background:#EEEDFE;border-color:#AFA9EC}
+.ex-dot{width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0;margin-top:1px}
+.ex-info .ex-num{font-size:10px;font-weight:500;color:#534AB7;margin-bottom:1px}
+.ex-info .ex-name{font-size:13px;font-weight:500;color:var(--color-text-primary);line-height:1.35}
+.ex-badges{display:flex;align-items:center;gap:4px;margin-top:3px;flex-wrap:wrap}
+.badge{font-size:10px;padding:2px 7px;border-radius:99px;font-weight:500;line-height:1.4}
+.bt{background:#E1F5EE;color:#085041}.bs{background:#EEEDFE;color:#3C3489}.bg{background:#EAF3DE;color:#27500A}
+
+.form-card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+
+.form-hero-band{padding:0 0 0;background:#26215C;position:relative;overflow:hidden}
+.form-hero-inner{padding:1.25rem 1.5rem;position:relative;z-index:1}
+.fh-tag{font-size:10px;font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:#AFA9EC;margin-bottom:6px;display:flex;align-items:center;gap:6px}
+.fh-title{font-size:17px;font-weight:500;color:#fff;margin-bottom:4px;line-height:1.4}
+.fh-goal{font-size:14px;color:#CECBF6;line-height:1.55}
+.fh-kw{display:flex;gap:5px;flex-wrap:wrap;margin-top:10px}
+.kw-pill{font-size:10px;padding:2px 8px;border-radius:99px;background:#3C3489;color:#CECBF6;border:0.5px solid #534AB7}
+
+.form-body{padding:1.25rem 1.5rem}
+
+.infobanner{display:flex;align-items:stretch;gap:0;margin-bottom:1.1rem;border-radius:var(--border-radius-md);overflow:hidden;border:0.5px solid var(--color-border-tertiary)}
+.infobanner-icon{width:44px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.infobanner-body{flex:1;padding:9px 12px;font-size:13px;line-height:1.5}
+.infobanner-body strong{font-weight:500}
+.ib-teal .infobanner-icon{background:#E1F5EE;color:#0F6E56}
+.ib-teal .infobanner-body{background:#E1F5EE;color:#085041}
+.ib-purple .infobanner-icon{background:#EEEDFE;color:#534AB7}
+.ib-purple .infobanner-body{background:#EEEDFE;color:#3C3489}
+.ib-amber .infobanner-icon{background:#FAEEDA;color:#BA7517}
+.ib-amber .infobanner-body{background:#FAEEDA;color:#633806}
+
+.mode-toggle{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:1.1rem}
+.mode-btn{display:flex;align-items:center;gap:10px;padding:12px;border-radius:var(--border-radius-md);border:1.5px solid var(--color-border-secondary);cursor:pointer;background:var(--color-background-primary);transition:all .15s;font-family:var(--font-sans);text-align:left}
+.mode-btn:hover{border-color:var(--color-border-primary)}
+.mode-btn.sel-team{border-color:#1D9E75;background:#E1F5EE}
+.mode-btn.sel-solo{border-color:#534AB7;background:#EEEDFE}
+.mode-icon-wrap{width:36px;height:36px;border-radius:var(--border-radius-md);display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.sel-team .mode-icon-wrap{background:#1D9E75;color:#E1F5EE}
+.sel-solo .mode-icon-wrap{background:#534AB7;color:#EEEDFE}
+.mode-btn:not(.sel-team):not(.sel-solo) .mode-icon-wrap{background:var(--color-background-secondary);color:var(--color-text-secondary)}
+.mode-txt{font-size:13px;font-weight:500;color:var(--color-text-primary)}
+.mode-sub{font-size:11px;color:var(--color-text-secondary)}
+.sel-team .mode-txt{color:#085041}
+.sel-solo .mode-txt{color:#3C3489}
+
+.field{margin-bottom:1rem}
+.field-label{font-size:12px;font-weight:500;letter-spacing:.05em;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.field input[type=text],.field select,.field textarea{width:100%;font-family:var(--font-sans);font-size:14px}
+.field textarea{min-height:85px;resize:vertical}
+
+.members-grid{display:flex;flex-direction:column;gap:6px}
+.team-plan{border:0.5px solid #9FE1CB;background:#F3FBF7;border-radius:var(--border-radius-md);padding:11px 13px;margin-bottom:1rem}
+.team-plan-h{font-size:12px;font-weight:600;color:#085041;display:flex;align-items:center;gap:6px;margin-bottom:8px}
+.team-plan-row{display:grid;grid-template-columns:150px 1fr;gap:10px;padding:5px 0;border-top:0.5px solid #D3EFE3;font-size:12px;line-height:1.5}
+.team-plan-row:first-of-type{border-top:none}
+.team-plan-role{font-weight:600;color:#0F6E56}
+.team-plan-task{color:var(--color-text-primary)}
+.team-plan-note{font-size:11.5px;color:#085041;margin-top:8px;padding-top:7px;border-top:0.5px solid #D3EFE3}
+@media(max-width:560px){.team-plan-row{grid-template-columns:1fr;gap:2px}}
+.mrow{display:flex;gap:7px;align-items:center}
+.mrow input{flex:1}
+.mrow select{width:130px}
+.mrm{width:30px;height:30px;display:flex;align-items:center;justify-content:center;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);background:transparent;cursor:pointer;color:var(--color-text-secondary);font-size:14px;transition:all .12s;font-family:var(--font-sans)}
+.mrm:hover{background:#FCEBEB;color:#791F1F;border-color:#F09595}
+.add-m{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--color-text-secondary);border:0.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-md);padding:7px 12px;cursor:pointer;background:transparent;font-family:var(--font-sans);transition:all .12s;width:100%;margin-top:4px}
+.add-m:hover{background:var(--color-background-secondary);color:var(--color-text-primary)}
+
+.checklist{display:flex;flex-direction:column;gap:5px}
+.ck-item{display:flex;align-items:flex-start;gap:9px;padding:9px 11px;background:var(--color-background-secondary);border-radius:var(--border-radius-md);font-size:13px;cursor:pointer;border:0.5px solid transparent;transition:all .1s;line-height:1.5}
+.ck-item:hover{border-color:var(--color-border-tertiary)}
+.ck-item.ck{background:#EEEDFE;border-color:#AFA9EC}
+.ck-item.ck span{color:#3C3489}
+.ck-item input[type=checkbox]{margin-top:1px;flex-shrink:0;cursor:pointer}
+
+.ck-progress{display:flex;align-items:center;gap:10px;margin-bottom:8px}
+.ck-bar-bg{flex:1;height:4px;background:var(--color-background-secondary);border-radius:2px;overflow:hidden}
+.ck-bar-fill{height:100%;background:#534AB7;border-radius:2px;transition:width .3s ease}
+.ck-label{font-size:11px;color:var(--color-text-secondary);flex-shrink:0;min-width:35px;text-align:right}
+
+.upload-zone{border:1.5px dashed var(--color-border-secondary);border-radius:var(--border-radius-md);padding:1.25rem;text-align:center;cursor:pointer;transition:all .15s;background:var(--color-background-secondary)}
+.upload-zone:hover{border-color:#534AB7;background:#EEEDFE}
+.uz-icon{font-size:22px;color:var(--color-text-secondary);display:block;margin-bottom:6px}
+.uz-t{font-size:13px;color:var(--color-text-secondary)}
+.uz-h{font-size:11px;color:var(--color-text-tertiary);margin-top:3px}
+.chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}
+.chip{display:flex;align-items:center;gap:5px;padding:3px 9px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:99px;font-size:11px;color:var(--color-text-secondary)}
+.chip-x{cursor:pointer;color:var(--color-text-tertiary);font-size:13px;line-height:1}
+.chip-x:hover{color:#E24B4A}
+
+.btn-row{display:flex;gap:8px;margin-top:1.1rem}
+.btn-p{background:#534AB7;color:#fff;border:none;padding:10px 22px;border-radius:var(--border-radius-md);font-size:14px;font-weight:500;cursor:pointer;font-family:var(--font-sans);transition:background .15s;display:flex;align-items:center;gap:7px}
+.btn-p:hover{background:#3C3489}
+.btn-p:disabled{background:var(--color-border-secondary);color:var(--color-text-secondary);cursor:not-allowed}
+.btn-s{background:transparent;border:0.5px solid var(--color-border-secondary);padding:10px 18px;border-radius:var(--border-radius-md);font-size:13px;color:var(--color-text-secondary);cursor:pointer;font-family:var(--font-sans);transition:background .15s}
+.btn-s:hover{background:var(--color-background-secondary)}
+
+.spin{width:15px;height:15px;border:2px solid #AFA9EC;border-top-color:#fff;border-radius:50%;animation:spin .7s linear infinite;flex-shrink:0}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.eval-load{display:flex;align-items:center;gap:10px;padding:12px 14px;background:#EEEDFE;border-radius:var(--border-radius-md);margin-top:1rem;font-size:13px;color:#3C3489}
+
+.result-wrap{margin-top:1rem;border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden}
+.result-top{display:flex;align-items:center;gap:14px;padding:1rem 1.25rem;background:var(--color-background-secondary);border-bottom:0.5px solid var(--color-border-tertiary)}
+.gc{width:52px;height:52px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:500;flex-shrink:0}
+.g1{background:#EAF3DE;color:#27500A}.g2{background:#E6F1FB;color:#0C447C}.g3{background:#FAEEDA;color:#633806}.g4{background:#FAECE7;color:#712B13}.g5{background:#FCEBEB;color:#791F1F}
+.rm h3{font-size:15px;font-weight:500;margin-bottom:2px}.rm p{font-size:12px;color:var(--color-text-secondary)}
+.rb{padding:1.1rem 1.25rem}
+.rs{margin-bottom:.9rem}
+.rst{font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--color-text-secondary);margin-bottom:6px}
+.rs p{font-size:14px;color:var(--color-text-primary);line-height:1.6}
+.rs-g p{color:#085041}.rs-r p{color:#712B13}
+
+.crit-row{display:flex;align-items:center;gap:8px;margin-bottom:5px}
+.cl{font-size:12px;color:var(--color-text-secondary);width:145px;flex-shrink:0}
+.cb{flex:1;height:5px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden}
+.cf{height:100%;border-radius:3px;transition:width .6s ease}
+.cn{font-size:11px;font-weight:500;color:var(--color-text-primary);width:32px;text-align:right;flex-shrink:0}
+
+.ov-row{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);margin-bottom:6px}
+.ov-n{font-size:11px;font-weight:500;color:#534AB7;width:20px;flex-shrink:0;text-align:right}
+.ov-name{font-size:13px;color:var(--color-text-primary);flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ov-bw{width:130px;height:5px;background:var(--color-background-secondary);border-radius:3px;overflow:hidden;flex-shrink:0}
+.ov-bf{height:100%;background:#534AB7;border-radius:3px;transition:width .5s ease}
+.ov-pts{font-size:12px;color:var(--color-text-secondary);width:60px;text-align:right;flex-shrink:0}
+
+.stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:1.5rem}
+.stat{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:12px 14px}
+.slbl{font-size:11px;color:var(--color-text-secondary);margin-bottom:4px}
+.sval{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.sval.g{color:#27500A}.sval.r{color:#791F1F}
+
+.teacher-table{width:100%;border-collapse:collapse;table-layout:fixed}
+.teacher-table th{font-size:10px;font-weight:500;letter-spacing:.07em;text-transform:uppercase;color:var(--color-text-secondary);padding:9px 12px;border-bottom:0.5px solid var(--color-border-tertiary);text-align:left}
+.teacher-table td{font-size:13px;padding:10px 12px;border-bottom:0.5px solid var(--color-border-tertiary);vertical-align:middle}
+.teacher-table tr:last-child td{border-bottom:none}
+.teacher-table tr:hover td{background:var(--color-background-secondary)}
+.gp{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:500}
+.see-btn{font-size:11px;padding:4px 10px;border:0.5px solid var(--color-border-secondary);border-radius:var(--border-radius-md);background:transparent;cursor:pointer;color:var(--color-text-secondary);font-family:var(--font-sans)}
+.see-btn:hover{background:var(--color-background-secondary)}
+
+.empty{text-align:center;padding:2.5rem 1rem;color:var(--color-text-secondary);font-size:13px}
+.empty i{font-size:28px;display:block;margin-bottom:10px;color:var(--color-text-tertiary)}
+
+.hint-box{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:2rem;text-align:center;color:var(--color-text-secondary);font-size:13px}
+.hint-box i{font-size:26px;display:block;margin-bottom:10px;color:var(--color-text-tertiary)}
+
+.or-row{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--color-background-secondary);border-top:0.5px solid var(--color-border-tertiary);font-size:12px}
+.or-row label{color:var(--color-text-secondary)}
+.or-row select{width:auto;font-size:12px}
+.sg-btn{font-size:12px;padding:5px 13px;background:#534AB7;color:#fff;border:none;border-radius:var(--border-radius-md);cursor:pointer;font-family:var(--font-sans)}
+
+.avatar{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.fi{animation:fadeIn .25s ease}
+
+.criteria-infographic{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:1rem}
+
+.tut-wrap{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-md);margin-bottom:1.1rem;overflow:hidden}
+.tut-toggle{width:100%;display:flex;align-items:center;gap:8px;padding:11px 14px;background:var(--color-background-secondary);border:none;cursor:pointer;font-family:var(--font-sans);text-align:left}
+.tut-toggle:hover{background:#EEEDFE}
+.tut-toggle-title{font-size:14px;font-weight:500;color:#3C3489;flex:1}
+.tut-toggle i.chev{font-size:14px;color:#534AB7;transition:transform .15s}
+.tut-toggle.open i.chev{transform:rotate(90deg)}
+.tut-body{display:none;padding:14px 16px;background:var(--color-background-primary)}
+.tut-body.open{display:block}
+.tut-theory{font-size:14px;line-height:1.68;color:var(--color-text-primary);margin-bottom:12px;padding-bottom:12px;border-bottom:0.5px solid var(--color-border-tertiary)}
+.tut-img-wrap{margin-bottom:14px}
+.tut-img{width:100%;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-tertiary);display:block}
+.tut-img-cap{font-size:12px;color:var(--color-text-secondary);font-style:italic;margin-top:6px;line-height:1.5}
+.tut-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.tut-links .tut-book-link{margin-top:0}
+.tut-book-link{display:inline-flex;align-items:center;gap:6px;margin-top:14px;font-size:12px;font-weight:500;color:#0C447C;text-decoration:none;padding:7px 12px;background:#E6F1FB;border-radius:var(--border-radius-md);border:0.5px solid #B7D8F2;transition:background .15s}
+.tut-book-link:hover{background:#D3E9FA}
+.tut-steps{display:flex;flex-direction:column;gap:8px}
+.tut-step{display:flex;gap:9px;align-items:baseline;font-size:14px;line-height:1.55}
+.tut-step-n{font-weight:500;color:#534AB7;flex-shrink:0;min-width:28px}
+.ci-card{border-radius:var(--border-radius-md);padding:10px 12px;text-align:center;border:0.5px solid transparent}
+.ci-icon{font-size:20px;margin-bottom:5px;display:block}
+.ci-name{font-size:12px;font-weight:500;line-height:1.3;margin-bottom:2px}
+.ci-pts{font-size:14px;font-weight:500}
+.shot-req{background:#F0F7FF;border:0.5px solid #BFDBFE;border-radius:var(--border-radius-md);padding:12px 14px;margin-bottom:10px}
+.shot-req-h{font-size:12px;font-weight:600;color:#1E3A5F;display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.shot-req ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.shot-req li{font-size:11.5px;line-height:1.5;color:var(--color-text-primary)}
+.shot-req li strong{color:#1E3A5F}
+.shot-req-btn{margin-top:9px;background:#FFF;color:#1E3A5F;border:1px solid #BFDBFE;padding:6px 12px;border-radius:8px;font-size:11.5px;font-weight:500;cursor:pointer;display:inline-flex;align-items:center;gap:6px;font-family:var(--font-sans);transition:all .12s}
+.shot-req-btn:hover{background:#E0EDFF;}
+.ex-card{border-radius:var(--border-radius-md);padding:12px 14px;margin-bottom:12px}
+.ex-bad{background:#FDF2F2;border:0.5px solid #F3C6C6}
+.ex-good{background:#EFFBF6;border:0.5px solid #9FE1CB}
+.ex-h{font-size:12px;font-weight:700;display:flex;align-items:center;gap:6px;margin-bottom:7px}
+.ex-bad .ex-h{color:#B4232A}
+.ex-good .ex-h{color:#0F6E56}
+.ex-card p{font-size:12px;line-height:1.55;margin:0 0 6px;color:var(--color-text-primary)}
+.ex-card ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.ex-card li{font-size:11.5px;line-height:1.5;color:var(--color-text-primary)}
+.ex-tag{display:inline-block;font-size:10.5px;font-weight:600;padding:2px 8px;border-radius:99px;margin-right:5px;margin-bottom:5px}
+.ex-bad .ex-tag{background:#F3C6C6;color:#7A1319}
+.ex-good .ex-tag{background:#9FE1CB;color:#0B4A3B}
+.teacher-io-bar{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.ex-modal{position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.4);display:none;align-items:center;justify-content:center;z-index:99;padding:1.5rem}
+.ex-modal.active{display:flex}
+.ex-modal-card{background:var(--color-background-primary);border-radius:var(--border-radius-lg);max-width:640px;width:100%;max-height:85vh;overflow-y:auto}
+.ex-modal-top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;background:#26215C;border-radius:var(--border-radius-lg) var(--border-radius-lg) 0 0;position:sticky;top:0;}
+.ex-modal-title{color:#fff;font-size:14px;font-weight:500;display:flex;align-items:center;gap:6px}
+.ex-modal-close{background:transparent;border:none;color:#CECBF6;font-size:20px;cursor:pointer;line-height:1;}
+.ex-modal-body{padding:16px 18px;}
+</style>
+
+<div>
+
+<div class="hero-band">
+  <div class="hero-top">
+    <div>
+      <div class="hero-eyebrow">SPŠJM 2567 Multimédiá Ing. Tatiana Vráblová</div>
+      <div class="hero-eyebrow">FLpad Lab · Hudobná produkcia · Novation FLpad · FL Studio</div>
+      <div class="hero-h">FLpad Lab — od prvého padu po hotový track vo FL Studiu</div>
+      <div class="hero-p">Každé cvičenie môžeš robiť samostatne alebo v tíme (2–4 členovia) s automatickým AI hodnotením.<br>Odovzdávanie prác, screenshoty z FL Studia a klasifikácia 1–5. Úvod sa nehodnotí.</div>
+      <div class="hero-pills">
+        <span class="hpill hpill-teal"><i class="ti ti-users" style="font-size:11px;" aria-hidden="true"></i>Každé cvičenie aj tímovo</span>
+        <span class="hpill hpill-purple"><i class="ti ti-user" style="font-size:11px;" aria-hidden="true"></i>Individuálne</span>
+        <span class="hpill hpill-amber"><i class="ti ti-sparkles" style="font-size:11px;" aria-hidden="true"></i>AI klasifikácia 1–5</span>
+        <span class="hpill hpill-purple"><i class="ti ti-school" style="font-size:11px;" aria-hidden="true"></i>Učiteľský prehľad</span>
+        <a href="./FLpad_Ucebnica.pdf" target="_blank" rel="noopener" class="hpill hpill-book"><i class="ti ti-book-2" style="font-size:11px;" aria-hidden="true"></i>Celá učebnica (PDF)</a>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="hstat"><div class="hstat-n">9</div><div class="hstat-l">hodnotených cvičení</div></div>
+      <div class="hstat"><div class="hstat-n">9</div><div class="hstat-l">aj tímovo</div></div>
+      <div class="hstat"><div class="hstat-n">2–4</div><div class="hstat-l">členov tímu</div></div>
+      <div class="hstat"><div class="hstat-n">AI</div><div class="hstat-l">hodnotenie</div></div>
+    </div>
+  </div>
+  <div class="hero-stripe">
+    <div class="stripe-item"><i class="ti ti-plug-connected" aria-hidden="true"></i>Zapojenie &amp; MIDI</div>
+    <div class="stripe-item"><i class="ti ti-layout-grid" aria-hidden="true"></i>Sekvencer &amp; pady</div>
+    <div class="stripe-item"><i class="ti ti-music" aria-hidden="true"></i>Melódie &amp; Note</div>
+    <div class="stripe-item"><i class="ti ti-adjustments-horizontal" aria-hidden="true"></i>Graph Edit &amp; mix</div>
+    <div class="stripe-item"><i class="ti ti-trophy" aria-hidden="true"></i>Finálny track</div>
+  </div>
+</div>
+
+<div class="tabs" role="tablist">
+  <button class="tab-btn active" onclick="switchTab('student')" role="tab"><i class="ti ti-user" style="font-size:13px;" aria-hidden="true"></i>Odovzdať prácu</button>
+  <button class="tab-btn" onclick="switchTab('teacher')" role="tab"><i class="ti ti-school" style="font-size:13px;" aria-hidden="true"></i>Učiteľský prehľad</button>
+  <button class="tab-btn" onclick="switchTab('overview')" role="tab"><i class="ti ti-chart-bar" style="font-size:13px;" aria-hidden="true"></i>Štatistiky</button>
+</div>
+
+<div id="panel-student" class="panel active">
+  <div class="two-col">
+    <div>
+      <div class="slab">Cvičenia</div>
+      <div id="sidebar"></div>
+    </div>
+    <div id="main-area">
+      <div class="hint-box"><i class="ti ti-hand-click" aria-hidden="true"></i>Vyber cvičenie zo zoznamu a odovzdaj prácu</div>
+    </div>
+  </div>
+</div>
+
+<div id="panel-teacher" class="panel">
+  <div id="t-root"></div>
+</div>
+
+<div class="ex-modal" id="cls-modal">
+  <div class="ex-modal-card" style="max-width:560px;">
+    <div class="ex-modal-top">
+      <div class="ex-modal-title" id="cls-title">Nová trieda</div>
+      <button class="ex-modal-close" onclick="closeClassDialog()" aria-label="Zavrieť">&times;</button>
+    </div>
+    <div class="ex-modal-body">
+      <div class="field"><div class="field-label">Názov triedy / školský rok</div>
+        <input type="text" id="cls-name" placeholder="napr. 4.A 2026/27" maxlength="60"></div>
+      <div class="field"><div class="field-label">Zoznam žiakov — jeden na riadok (max. 40) <span id="cls-count" style="font-weight:400;"></span></div>
+        <textarea id="cls-lines" rows="14" style="min-height:260px;" oninput="updateClassCount()" placeholder="Novák Ján&#10;Kováčová Eva&#10;…"></textarea>
+        <div id="cls-hint" style="font-size:11.5px;color:var(--color-text-secondary);margin-top:4px;"></div></div>
+      <label id="cls-active-wrap" style="display:flex;gap:7px;font-size:13px;align-items:center;cursor:pointer;margin-bottom:6px;"><input type="checkbox" id="cls-active" checked> Nastaviť ako aktívnu triedu (platí pre ostatné projekty; žiaci sa prihlasujú kódom triedy)</label>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" class="btn-s" id="cls-del" onclick="deleteClassDialog()" style="display:none;margin-right:auto;"><i class="ti ti-trash"></i> Zmazať triedu</button>
+        <button type="button" class="btn-s" onclick="closeClassDialog()">Zrušiť</button>
+        <button type="button" class="btn-p" onclick="saveClassDialog()"><i class="ti ti-device-floppy"></i> Uložiť</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="ex-modal" id="d-modal">
+  <div class="ex-modal-card">
+    <div class="ex-modal-top">
+      <div class="ex-modal-title" id="d-title"></div>
+      <button class="ex-modal-close" onclick="closeD()" aria-label="Zavrieť">&times;</button>
+    </div>
+    <div class="ex-modal-body" id="d-body"></div>
+  </div>
+</div>
+
+<div class="ex-modal" id="example-modal">
+  <div class="ex-modal-card">
+    <div class="ex-modal-top">
+      <div class="ex-modal-title"><i class="ti ti-scale" aria-hidden="true"></i>Ukážka: zlé vs. dobré odovzdanie</div>
+      <button class="ex-modal-close" onclick="closeExample()" aria-label="Zavrieť">&times;</button>
+    </div>
+    <div class="ex-modal-body">
+      <div class="ex-card ex-bad">
+        <div class="ex-h"><i class="ti ti-x" aria-hidden="true"></i>Zlé odovzdanie (AI ho teraz odhalí a ohodnotí nízko)</div>
+        <span class="ex-tag">Nesúvisiaci screenshot</span>
+        <span class="ex-tag">Odpísaný komentár</span>
+        <span class="ex-tag">Nepravdivý checklist</span>
+        <p><strong>Čo urobí žiak:</strong> Priloží screenshot z úplne iného cvičenia (napr. náhodný obrázok namiesto Channel Racku), do komentára odpíše všeobecnú vetu bez konkrétnych hodnôt a zaškrtne si celý Selfcheck, hoci časť z neho v skutočnosti nesplnil.</p>
+        <p><strong>Prečo to nefunguje:</strong></p>
+        <ul>
+          <li>AI porovnáva obsah screenshotu so zadaním cvičenia — nesúvisiaci obrázok spozná.</li>
+          <li>Všeobecný komentár bez konkrétnych čísel a nastavení pôsobí ako nepodložené tvrdenie.</li>
+          <li>Zvuková nahrávka alebo video bez komentára sa berie len ako formálny dôkaz, nie ako potvrdenie kvality — AI zvuk ani video neprehráva.</li>
+        </ul>
+        <p><strong>Výsledok:</strong> nízke skóre, známka 4–5, konkrétny zoznam toho, čo treba doložiť nanovo.</p>
+      </div>
+      <div class="ex-card ex-good">
+        <div class="ex-h"><i class="ti ti-check" aria-hidden="true"></i>Dobré odovzdanie (takto sa získa vysoké skóre)</div>
+        <span class="ex-tag">Relevantný screenshot</span>
+        <span class="ex-tag">Vlastné pozorovania</span>
+        <span class="ex-tag">Čestný checklist</span>
+        <p><strong>Čo urobí žiak:</strong> Priloží ostrý screenshot presne toho, čo sa v cvičení nastavovalo (napr. Channel Rack s viditeľným vzorom, Piano roll s nahranými notami alebo Playlist so štruktúrou skladby), do komentára napíše vlastnými slovami konkrétne hodnoty a postup a Selfcheck zaškrtne presne podľa toho, čo naozaj urobil.</p>
+        <p><strong>Prečo to funguje:</strong></p>
+        <ul>
+          <li>Screenshot reálne dokazuje to, čo checklist tvrdí.</li>
+          <li>Komentár je konkrétny a vecne súvisí s tým, čo je na obrázku vidno.</li>
+          <li>Selfcheck zodpovedá realite, aj keď nie je 100 % kompletný — čestnosť sa nepenalizuje viac než nesplnený bod samotný.</li>
+        </ul>
+        <p><strong>Výsledok:</strong> vysoké skóre zodpovedajúce reálne odvedenej práci, konštruktívna spätná väzba na ďalšie zlepšenie.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="panel-overview" class="panel">
+  <div class="stat-grid" id="ov-stats"></div>
+  <div class="slab" style="margin-bottom:10px;">Postup podľa cvičenia</div>
+  <div id="ov-bars"></div>
+</div>
+
+</div>
+
+<script>
+const CRIT=[{n:"Technické zvládnutie",k:"tech",m:35},{n:"Kvalita a kompozícia",k:"key",m:25},{n:"Postup a workflow",k:"flow",m:20},{n:"Protokol a dokumentácia",k:"doc",m:20}];
+const BOOK='./FLpad_Ucebnica.pdf';
+const BOOK_PAGES={glossary:23,sources:23,grading:23};
+const EX=[
+ {
+  "id": 1,
+  "title": "Úvod: zapojenie FLpadu a príprava FL Studia (väčšinu stačí raz)",
+  "short": "Úvod: príprava",
+  "goal": "Čo treba urobiť raz pri prvom zapojení ovládača a čo len rýchlo skontrolovať pred každou hodinou. Úvod sa neodovzdáva a nehodnotí.",
+  "team": false,
+  "defMode": "solo",
+  "roles": [],
+  "plan": [],
+  "goalTeam": "Čo treba urobiť raz pri prvom zapojení ovládača a čo len rýchlo skontrolovať pred každou hodinou. Úvod sa neodovzdáva a nehodnotí.",
+  "color": "#EEEDFE",
+  "tc": "#3C3489",
+  "ic": "ti-plug-connected",
+  "criteria": [
+   {
+    "n": "Technické zvládnutie",
+    "k": "tech",
+    "m": 35
+   },
+   {
+    "n": "Hudobná a rytmická kvalita",
+    "k": "key",
+    "m": 25
+   },
+   {
+    "n": "Postup a workflow",
+    "k": "flow",
+    "m": 20
+   },
+   {
+    "n": "Protokol a dokumentácia",
+    "k": "doc",
+    "m": 20
+   }
+  ],
+  "checklist": [],
+  "kw": [],
+  "tut": {
+   "theory": "Novation FLpad je ovládač s mriežkou 8×8 podsvietených RGB padov, ktorý vznikol v spolupráci s Image-Line pre FL Studio. Funguje cez vlastné skripty pre FL Studio, ktoré vyžadujú verziu 26.1.6 alebo novšiu, a napája sa cez USB-C. Príprava má dve časti: <b>raz</b> nastavíš program a overíš pripojenie, <b>pred každou hodinou</b> už len rýchlo skontroluješ, že všetko beží.",
+   "imgs": [],
+   "steps": [],
+   "groups": [
+    {
+     "h": "Raz (pri prvom zapojení ovládača)",
+     "steps": [
+      "Nainštaluj alebo aktualizuj FL Studio 2026 alebo novšie a firmvér ovládača (Novation Components).",
+      "Pripoj FLpad káblom USB-C priamo do počítača. Ovládač sa napája z USB.",
+      "Spusti FL Studio. FLpad sa má nastaviť sám. Ak nie, v Options → MIDI settings (F10) zapni vstupy MIDI aj DAW s rozdielnymi číslami portov (postup je v učebnici).",
+      "Stlač tlačidlo Play/Pause na ovládači a over, že FL Studio reaguje."
+     ]
+    },
+    {
+     "h": "Pred každou hodinou (rýchla kontrola)",
+     "steps": [
+      "Zapoj FLpad ešte pred spustením FL Studia a skontroluj, že pady svietia.",
+      "Otvor správny projekt a over, že stlačenie padu v zobrazení Sequencer sa prejaví v Channel Racku.",
+      "Ak pady nereagujú, odpoj a znovu zapoj kábel a reštartuj FL Studio."
+     ]
+    }
+   ],
+   "chapter": 1,
+   "page": 2
+  },
+  "intro": true
+ },
+ {
+  "id": 2,
+  "title": "Mriežka padov a zobrazenia",
+  "short": "Mriežka a zobrazenia",
+  "goal": "Zorientuj sa v mriežke padov a prepínaj medzi zobrazeniami Sequencer, Note, Patterns, Channel Rack, Channel Mixer a Graph Edit.",
+  "team": true,
+  "defMode": "solo",
+  "roles": [
+   "Operátor",
+   "Zapisovateľ",
+   "Screenshoty"
+  ],
+  "plan": [
+   {
+    "r": "Operátor",
+    "t": "prepína zobrazenia na ovládači"
+   },
+   {
+    "r": "Zapisovateľ",
+    "t": "opisuje, čo sa v každom zobrazení deje"
+   },
+   {
+    "r": "Screenshoty",
+    "t": "robí snímky FL Studia pri každom zobrazení"
+   }
+  ],
+  "goalTeam": "Zorientuj sa v mriežke padov a prepínaj medzi zobrazeniami Sequencer, Note, Patterns, Channel Rack, Channel Mixer a Graph Edit.",
+  "color": "#FAEEDA",
+  "tc": "#633806",
+  "ic": "ti-layout-grid",
+  "criteria": [
+   {
+    "n": "Technické zvládnutie",
+    "k": "tech",
+    "m": 35
+   },
+   {
+    "n": "Hudobná a rytmická kvalita",
+    "k": "key",
+    "m": 25
+   },
+   {
+    "n": "Postup a workflow",
+    "k": "flow",
+    "m": 20
+   },
+   {
+    "n": "Protokol a dokumentácia",
+    "k": "doc",
+    "m": 20
+   }
+  ],
+  "checklist": [
+   "Prepnutie do zobrazení Sequencer, Note, Patterns a Channel Rack",
+   "Prepnutie do zobrazení Channel Mixer a Graph Edit",
+   "Vyskúšané tlačidlá Play/Pause a Undo",
+   "V komentári je vysvetlené, na čo slúži mriežka v jednotlivých zobrazeniach"
+  ],
+  "kw": [
+   "Sequencer",
+   "Note",
+   "Patterns",
+   "Channel Rack",
+   "Channel Mixer",
+   "Graph Edit",
+   "Custom Modes"
+  ],
+  "tut": {
+   "theory": "Pady nemajú jednu pevnú funkciu. Ich význam určuje zobrazenie, ktoré zvolíš tlačidlami na ovládači. V jednom zobrazení pady ovládajú kroky sekvencera, v inom hrajú noty alebo fungujú ako fadery mixpultu. Najprv sa preto treba naučiť zobrazenia.",
+   "imgs": [
+    {
+     "src": "img/fl02-1.jpg",
+     "cap": "Tlačidlá zobrazení a čo ovládajú vo FL Studiu"
+    }
+   ],
+   "steps": [
+    "Pripoj FLpad a otvor projekt s niekoľkými nástrojmi.",
+    "Postupne stláčaj Sequencer, Note, Patterns, Channel Rack, Channel Rack Mixer a Graph Edit a sleduj, ako sa mení význam padov.",
+    "Vyskúšaj Play a Undo.",
+    "Urob screenshoty FL Studia pri aspoň dvoch zobrazeniach a do komentára napíš, čo mriežka v každom z nich robí."
+   ],
+   "chapter": 2,
+   "page": 2
+  }
+ },
+ {
+  "id": 3,
+  "title": "Krokový sekvencer — beat zo štyroch stôp",
+  "short": "Krokový sekvencer",
+  "goal": "Naprogramuj v zobrazení Sequencer 16-krokový beat zo štyroch nástrojov a nastav tempo.",
+  "team": true,
+  "defMode": "solo",
+  "roles": [
+   "Producent",
+   "Sekvencer",
+   "Zvukár"
+  ],
+  "plan": [
+   {
+    "r": "Producent",
+    "t": "zvolí štýl, tempo a nástroje"
+   },
+   {
+    "r": "Sekvencer",
+    "t": "programuje kroky na padoch"
+   },
+   {
+    "r": "Zvukár",
+    "t": "kontroluje hlasitosť a vyváženie nástrojov"
+   }
+  ],
+  "goalTeam": "Naprogramuj v zobrazení Sequencer 16-krokový beat zo štyroch nástrojov a nastav tempo.",
+  "color": "#EEEDFE",
+  "tc": "#3C3489",
+  "ic": "ti-grid-dots",
+  "criteria": [
+   {
+    "n": "Technické zvládnutie",
+    "k": "tech",
+    "m": 35
+   },
+   {
+    "n": "Hudobná a rytmická kvalita",
+    "k": "key",
+    "m": 25
+   },
+   {
+    "n": "Postup a workflow",
+    "k": "flow",
+    "m": 20
+   },
+   {
+    "n": "Protokol a dokumentácia",
+    "k": "doc",
+    "m": 20
+   }
+  ],
+  "checklist": [
+   "Naprogramované aspoň štyri nástroje (napr. kick, snare, hi-hat, clap)",
+   "Vzor má 16 krokov a je zacyklený",
+   "Tempo je nastavené a uvedené v komentári (BPM)",
+   "Prehrávanie je overené (Play/Pause)"
+  ],
+  "kw": [
+   "Sequencer",
+   "16 krokov",
+   "BPM",
+   "kick",
+   "snare",
+   "hi-hat"
+  ],
+  "tut": {
+   "theory": "Krokový sekvencer funguje ako tabuľka: riadok je nástroj, stĺpec je krok v takte. Rozsvietený pad znamená, že nástroj na tom kroku zahrá. Až štyri nástroje môžeš upravovať naraz, takže beat poskladáš bez myši.",
+   "imgs": [
+    {
+     "src": "img/fl03-1.jpg",
+     "cap": "Beat zo štyroch stôp v sekvenceri"
+    }
+   ],
+   "steps": [
+    "V Channel Racku priprav štyri nástroje (napr. kick, clap, hi-hat, perkusia).",
+    "Stlač Sequencer (zobrazenie 4×) a padmi zadaj kroky.",
+    "Tempo nastav cez Shift + Clear a navigačné tlačidlá a zapíš hodnotu.",
+    "Stlač Play a urob screenshot Channel Racku so vzorom."
+   ],
+   "chapter": 3,
+   "page": 6
+  }
+ },
+ {
+  "id": 4,
+  "title": "Finger drumming s FPC a kvantizácia",
+  "short": "Finger drumming",
+  "goal": "Zahraj beat prstami na padoch, nahraj ho a oprav časovanie kvantizáciou.",
+  "team": true,
+  "defMode": "solo",
+  "roles": [
+   "Operátor",
+   "Zapisovateľ",
+   "Screenshoty"
+  ],
+  "plan": [
+   {
+    "r": "Operátor",
+    "t": "ovláda FLpad"
+   },
+   {
+    "r": "Zapisovateľ",
+    "t": "zapisuje postup a hodnoty"
+   },
+   {
+    "r": "Screenshoty",
+    "t": "robí snímky FL Studia"
+   }
+  ],
+  "goalTeam": "Zahraj beat prstami na padoch, nahraj ho a oprav časovanie kvantizáciou.",
+  "color": "#FAEEDA",
+  "tc": "#633806",
+  "ic": "ti-hand-finger",
+  "criteria": [
+   {
+    "n": "Technické zvládnutie",
+    "k": "tech",
+    "m": 35
+   },
+   {
+    "n": "Hudobná a rytmická kvalita",
+    "k": "key",
+    "m": 25
+   },
+   {
+    "n": "Postup a workflow",
+    "k": "flow",
+    "m": 20
+   },
+   {
+    "n": "Protokol a dokumentácia",
+    "k": "doc",
+    "m": 20
+   }
+  ],
+  "checklist": [
+   "Bicí nástroj (napr. FPC) je načítaný a hrateľný na padoch",
+   "Beat je nahraný tlačidlom Record",
+   "Kvantizácia je použitá (funkcia Quantise pod Shift)",
+   "V komentári je porovnané časovanie pred a po kvantizácii"
+  ],
+  "kw": [
+   "FPC",
+   "Record",
+   "Quantise",
+   "finger drumming",
+   "časovanie"
+  ],
+  "tut": {
+   "theory": "Pady reagujú na silu úderu, takže na nich zahráš bicie prirodzene. Ľudské hranie nie je dokonale presné. Kvantizácia zarovná nahrané noty na rytmickú mriežku a pomôže, keď je beat nepresný. Priveľká kvantizácia ho však urobí strojovým.",
+   "imgs": [
+    {
+     "src": "img/fl04-1.jpg",
+     "cap": "FPC, nahrávanie a kvantizácia"
+    }
+   ],
+   "steps": [
+    "Do Channel Racku vlož FPC, vyber jeho kanál a stlač Note.",
+    "Zapni metronóm (Ctrl+M) a odpočítavanie (Ctrl+P), stlač Record a Play a zahraj beat.",
+    "Zastav a stlač Shift + Play (Quantise). Porovnaj časovanie pred a po.",
+    "Urob screenshot nôt v Piano rolli a opíš rozdiel."
+   ],
+   "chapter": 4,
+   "page": 8
+  }
+ },
+ {
+  "id": 5,
+  "title": "Melódia v stupnici (zobrazenie Note, oktávy)",
+  "short": "Melódia v stupnici",
+  "goal": "Zahraj melódiu alebo basovú linku v zvolenej stupnici a vyskúšaj zmenu oktávy.",
+  "team": true,
+  "defMode": "solo",
+  "roles": [
+   "Operátor",
+   "Zapisovateľ",
+   "Screenshoty"
+  ],
+  "plan": [
+   {
+    "r": "Operátor",
+    "t": "ovláda FLpad"
+   },
+   {
+    "r": "Zapisovateľ",
+    "t": "zapisuje postup a hodnoty"
+   },
+   {
+    "r": "Screenshoty",
+    "t": "robí snímky FL Studia"
+   }
+  ],
+  "goalTeam": "Zahraj melódiu alebo basovú linku v zvolenej stupnici a vyskúšaj zmenu oktávy.",
+  "color": "#EEEDFE",
+  "tc": "#3C3489",
+  "ic": "ti-music",
+  "criteria": [
+   {
+    "n": "Technické zvládnutie",
+    "k": "tech",
+    "m": 35
+   },
+   {
+    "n": "Hudobná a rytmická kvalita",
+    "k": "key",
+    "m": 25
+   },
+   {
+    "n": "Postup a workflow",
+    "k": "flow",
+    "m": 20
+   },
+   {
+    "n": "Protokol a dokumentácia",
+    "k": "doc",
+    "m": 20
+   }
+  ],
+  "checklist": [
+   "Je zvolená stupnica a uvedená v komentári",
+   "Melódia alebo basová linka je nahraná v zobrazení Note",
+   "Zmena oktávy (Octave Up/Down pod Shift) je použitá",
+   "Nahrané noty sú viditeľné v Piano roll na screenshote"
+  ],
+  "kw": [
+   "Note",
+   "stupnica",
+   "oktáva",
+   "Piano roll",
+   "melódia"
+  ],
+  "tut": {
+   "theory": "V zobrazení Note sa pady správajú ako klávesy uzamknuté v stupnici, takže zahráš melódiu bez falošných nôt. Zmena oktávy ti dá viac rozsahu, ale základná skúška je, že melódia znie dobre aj v rámci jednej oktávy.",
+   "imgs": [
+    {
+     "src": "img/fl05-1.jpg",
+     "cap": "Stupnica C dur v zobrazení Note"
+    },
+    {
+     "src": "img/fl05-2.jpg",
+     "cap": "Rozložené akordy C, F a G dur (rozšírenie)"
+    }
+   ],
+   "steps": [
+    "Vyber melodický nástroj a stlač Note.",
+    "Cez Shift + Note nastav tón a stupnicu (napr. C Major) a zapíš jej názov.",
+    "Nahraj melódiu alebo basovú linku a aspoň raz zmeň oktávu (Shift + Channel Rack ▲/▼).",
+    "Otvor Piano roll (F7), urob screenshot a opíš postup."
+   ],
+   "chapter": 5,
+   "page": 10
+  }
+ },
+ {
+  "id": 6,
+  "title": "Graph Edit — dynamika a tvarovanie nôt",
+  "short": "Graph Edit",
+  "goal": "Uprav v zobrazení Graph Edit dynamiku a ďalší parameter nôt, aby hranie znelo živšie.",
+  "team": true,
+  "defMode": "solo",
+  "roles": [
+   "Operátor",
+   "Zapisovateľ",
+   "Screenshoty"
+  ],
+  "plan": [
+   {
+    "r": "Operátor",
+    "t": "ovláda FLpad"
+   },
+   {
+    "r": "Zapisovateľ",
+    "t": "zapisuje postup a hodnoty"
+   },
+   {
+    "r": "Screenshoty",
+    "t": "robí snímky FL Studia"
+   }
+  ],
+  "goalTeam": "Uprav v zobrazení Graph Edit dynamiku a ďalší parameter nôt, aby hranie znelo živšie.",
+  "color": "#FAEEDA",
+  "tc": "#633806",
+  "ic": "ti-chart-line",
+  "criteria": [
+   {
+    "n": "Technické zvládnutie",
+    "k": "tech",
+    "m": 35
+   },
+   {
+    "n": "Hudobná a rytmická kvalita",
+    "k": "key",
+    "m": 25
+   },
+   {
+    "n": "Postup a workflow",
+    "k": "flow",
+    "m": 20
+   },
+   {
+    "n": "Protokol a dokumentácia",
+    "k": "doc",
+    "m": 20
+   }
+  ],
+  "checklist": [
+   "Je otvorené zobrazenie Graph Edit",
+   "Dynamika nôt (velocity) je upravená",
+   "Upravený je aspoň jeden ďalší parameter (napr. panoráma alebo jemné ladenie)",
+   "Rozdiel pred a po úprave je opísaný alebo ukázaný"
+  ],
+  "kw": [
+   "Graph Edit",
+   "velocity",
+   "dynamika",
+   "panoráma",
+   "jemné ladenie"
+  ],
+  "tut": {
+   "theory": "Noty majú okrem výšky aj ďalšie vlastnosti. Dynamika určuje, ako silno nota zaznie. Zmena dynamiky robí hranie živšie a menej mechanické. Graph Edit ti dovolí upravovať tieto parametre bez myši.",
+   "imgs": [
+    {
+     "src": "img/fl06-1.jpg",
+     "cap": "Graph Edit: velocity"
+    }
+   ],
+   "steps": [
+    "Vyber kanál s krokmi a stlač Graph Edit.",
+    "V spodnom rade vyber Velocity, hore vyber krok a v radoch 5 – 7 nastav hodnotu.",
+    "Uprav ešte jeden parameter (napr. Panning).",
+    "Urob screenshot pred a po úprave a opíš rozdiel."
+   ],
+   "chapter": 6,
+   "page": 13
+  }
+ },
+ {
+  "id": 7,
+  "title": "Patterny a štruktúra skladby",
+  "short": "Patterny a štruktúra",
+  "goal": "Vytvor viac patternov a usporiadaj ich do štruktúry skladby aspoň 16 taktov.",
+  "team": true,
+  "defMode": "team",
+  "roles": [
+   "Producent",
+   "Sekvencer",
+   "Mixér"
+  ],
+  "plan": [
+   {
+    "r": "Producent",
+    "t": "navrhne štruktúru skladby a poradie častí"
+   },
+   {
+    "r": "Sekvencer",
+    "t": "vytvára patterny a upravuje ich dĺžku"
+   },
+   {
+    "r": "Mixér",
+    "t": "usporiada patterny v Playliste a skontroluje prechody"
+   }
+  ],
+  "goalTeam": "Vytvorte viac patternov a usporiadajte ich do štruktúry skladby aspoň 16 taktov.",
+  "color": "#E1F5EE",
+  "tc": "#085041",
+  "ic": "ti-stack-2",
+  "criteria": [
+   {
+    "n": "Technické zvládnutie",
+    "k": "tech",
+    "m": 35
+   },
+   {
+    "n": "Hudobná a rytmická kvalita",
+    "k": "key",
+    "m": 25
+   },
+   {
+    "n": "Postup a workflow",
+    "k": "flow",
+    "m": 20
+   },
+   {
+    "n": "Protokol a dokumentácia",
+    "k": "doc",
+    "m": 20
+   }
+  ],
+  "checklist": [
+   "Aspoň tri rôzne patterny",
+   "Použitý Clone Loop alebo Pattern Length (funkcie pod Shift)",
+   "Patterny sú v Playliste usporiadané do štruktúry (aspoň 16 taktov)",
+   "Štruktúra je opísaná v komentári (napr. intro, hlavná časť, záver)"
+  ],
+  "kw": [
+   "Patterns",
+   "Clone Loop",
+   "Pattern Length",
+   "Playlist",
+   "štruktúra"
+  ],
+  "tut": {
+   "theory": "Pattern je krátky hudobný úsek, napríklad beat alebo basová linka. Skladba vznikne, keď patterny usporiadaš za sebou a nad sebou do štruktúry. Dobrá štruktúra mení energiu: pokojný úvod, výraznejšia hlavná časť a ukončenie.",
+   "imgs": [
+    {
+     "src": "img/fl07-1.jpg",
+     "cap": "Patterny a Playlist (demo skladba)"
+    }
+   ],
+   "steps": [
+    "Vytvor aspoň tri patterny, napr. beat, bas a melódiu.",
+    "Použi Clone Loop alebo zmeň Pattern Length a zapíš, čo si zmenil.",
+    "V Playliste ich usporiadaj do štruktúry aspoň 16 taktov.",
+    "Urob screenshot Playlistu a opíš štruktúru skladby v komentári."
+   ],
+   "chapter": 7,
+   "page": 15
+  }
+ },
+ {
+  "id": 8,
+  "title": "Mixpult — hlasitosť, panoráma, mute",
+  "short": "Mixpult",
+  "goal": "Vyvaž mix pomocou zobrazenia Channel Mixer, panorámy a vypínania stôp.",
+  "team": true,
+  "defMode": "solo",
+  "roles": [
+   "Operátor",
+   "Zapisovateľ",
+   "Screenshoty"
+  ],
+  "plan": [
+   {
+    "r": "Operátor",
+    "t": "ovláda FLpad"
+   },
+   {
+    "r": "Zapisovateľ",
+    "t": "zapisuje postup a hodnoty"
+   },
+   {
+    "r": "Screenshoty",
+    "t": "robí snímky FL Studia"
+   }
+  ],
+  "goalTeam": "Vyvaž mix pomocou zobrazenia Channel Mixer, panorámy a vypínania stôp.",
+  "color": "#EEEDFE",
+  "tc": "#3C3489",
+  "ic": "ti-adjustments-horizontal",
+  "criteria": [
+   {
+    "n": "Technické zvládnutie",
+    "k": "tech",
+    "m": 35
+   },
+   {
+    "n": "Hudobná a rytmická kvalita",
+    "k": "key",
+    "m": 25
+   },
+   {
+    "n": "Postup a workflow",
+    "k": "flow",
+    "m": 20
+   },
+   {
+    "n": "Protokol a dokumentácia",
+    "k": "doc",
+    "m": 20
+   }
+  ],
+  "checklist": [
+   "Použité zobrazenie Channel Mixer (pady ako hlasitostné fadery)",
+   "Panoráma je nastavená (funkcia Channel Rack Pan pod Shift)",
+   "Mute je použitý (funkcia Channel Rack Mutes pod Shift)",
+   "Hodnoty alebo poloha fáderov sú opísané v komentári"
+  ],
+  "kw": [
+   "Channel Mixer",
+   "hlasitosť",
+   "panoráma",
+   "mute",
+   "dB"
+  ],
+  "tut": {
+   "theory": "Mix je vyváženie nástrojov. Hlasitosť určuje, ako silno nástroj počuješ, panoráma kam v priestore patrí (vľavo alebo vpravo) a mute vypne stopu, aby si počul zvyšok. Dobrý mix necháva priestor každému nástroju.",
+   "imgs": [
+    {
+     "src": "img/fl08-1.jpg",
+     "cap": "Hlasitosť, panoráma, mute a efekt"
+    }
+   ],
+   "steps": [
+    "Otvor projekt s aspoň štyrmi nástrojmi.",
+    "Stlač Channel Rack Mixer a nastav hlasitosti padmi.",
+    "Panorámu nastav cez Shift + Channel Rack Mixer aspoň na dvoch nástrojoch a vyskúšaj mute (Shift + Channel Rack).",
+    "Urob screenshot Channel Racku a v komentári opíš nastavenia a dôvod."
+   ],
+   "chapter": 8,
+   "page": 17
+  }
+ },
+ {
+  "id": 9,
+  "title": "Sample slicing — Slicex alebo Fruity Slicer",
+  "short": "Sample slicing",
+  "goal": "Nasekaj sample na časti a zahraj ho na padoch pomocou nástroja Slicex alebo Fruity Slicer.",
+  "team": true,
+  "defMode": "solo",
+  "roles": [
+   "Operátor",
+   "Zapisovateľ",
+   "Screenshoty"
+  ],
+  "plan": [
+   {
+    "r": "Operátor",
+    "t": "ovláda FLpad"
+   },
+   {
+    "r": "Zapisovateľ",
+    "t": "zapisuje postup a hodnoty"
+   },
+   {
+    "r": "Screenshoty",
+    "t": "robí snímky FL Studia"
+   }
+  ],
+  "goalTeam": "Nasekaj sample na časti a zahraj ho na padoch pomocou nástroja Slicex alebo Fruity Slicer.",
+  "color": "#FAEEDA",
+  "tc": "#633806",
+  "ic": "ti-cut",
+  "criteria": [
+   {
+    "n": "Technické zvládnutie",
+    "k": "tech",
+    "m": 35
+   },
+   {
+    "n": "Hudobná a rytmická kvalita",
+    "k": "key",
+    "m": 25
+   },
+   {
+    "n": "Postup a workflow",
+    "k": "flow",
+    "m": 20
+   },
+   {
+    "n": "Protokol a dokumentácia",
+    "k": "doc",
+    "m": 20
+   }
+  ],
+  "checklist": [
+   "Sample je vložený do nástroja Slicex alebo Fruity Slicer",
+   "Nasekané časti sú namapované na pady",
+   "Zo sekaných častí je zahraná krátka sekvencia"
+  ],
+  "kw": [
+   "Slicex",
+   "Fruity Slicer",
+   "sample",
+   "slicing"
+  ],
+  "tut": {
+   "theory": "Slicing rozseká zvukovú nahrávku na kúsky. Každý kúsok potom zahráš samostatným padom a poskladáš z nich vlastný rytmus alebo melódiu. Poznámka (nehodnotí sa): používaj samply, ktoré smieš použiť.",
+   "imgs": [
+    {
+     "src": "img/fl09-1.jpg",
+     "cap": "Rezy v Slicexe a pady"
+    }
+   ],
+   "steps": [
+    "Vyber krátky sample (napr. bicí loop na 1 – 4 takty).",
+    "Vlož ho do Slicexu alebo Fruity Slicera. Ak nevidíš rezy, pravým klikom na Auto-slice zvoľ Medium (Alt+S).",
+    "Stlač Note, zahraj časti na padoch a nahraj krátku sekvenciu.",
+    "Urob screenshot nástroja s rezmi."
+   ],
+   "chapter": 9,
+   "page": 19
+  }
+ },
+ {
+  "id": 10,
+  "title": "Kompletný track a živé predvedenie",
+  "short": "Kompletný track",
+  "goal": "Vytvor kompletný track aspoň 32 taktov, v ktorom použiješ sekvencer, hranie na padoch a úpravu v Graph Edit, a predveď ho naživo.",
+  "team": true,
+  "defMode": "team",
+  "roles": [
+   "Producent",
+   "Performer",
+   "Mix a mastering"
+  ],
+  "plan": [
+   {
+    "r": "Producent",
+    "t": "navrhne štruktúru a vedie tím"
+   },
+   {
+    "r": "Performer",
+    "t": "hrá na padoch a predvádza track naživo"
+   },
+   {
+    "r": "Mix a mastering",
+    "t": "vyvažuje mix a pripraví export"
+   }
+  ],
+  "goalTeam": "Vytvorte kompletný track aspoň 32 taktov, v ktorom použijete sekvencer, hranie na padoch a úpravu v Graph Edit, a predveďte ho naživo.",
+  "color": "#E1F5EE",
+  "tc": "#085041",
+  "ic": "ti-trophy",
+  "criteria": [
+   {
+    "n": "Technické zvládnutie",
+    "k": "tech",
+    "m": 35
+   },
+   {
+    "n": "Hudobná a rytmická kvalita",
+    "k": "key",
+    "m": 25
+   },
+   {
+    "n": "Postup a workflow",
+    "k": "flow",
+    "m": 20
+   },
+   {
+    "n": "Protokol a dokumentácia",
+    "k": "doc",
+    "m": 20
+   }
+  ],
+  "checklist": [
+   "Skladba má aspoň 32 taktov a jasnú štruktúru",
+   "Použitý je sekvencer, hranie na padoch a aspoň jedna úprava v Graph Edit",
+   "Mix je vyvážený v zobrazení Channel Mixer",
+   "Projekt (.flp) a export sú nahrané na Google Drive",
+   "V komentári je opísané krátke živé predvedenie na FLpade"
+  ],
+  "kw": [
+   "track",
+   "štruktúra",
+   "Graph Edit",
+   "Channel Mixer",
+   ".flp",
+   "predvedenie"
+  ],
+  "tut": {
+   "theory": "Finálny track ukazuje, že vieš všetky zobrazenia použiť spolu. Dôležitá je štruktúra, vyvážený mix a to, že vieš popísať, čo si urobil. Živé predvedenie overí, že ovládaš ovládač aj bez myši.",
+   "imgs": [
+    {
+     "src": "img/fl10-1.jpg",
+     "cap": "Hotová skladba a živé predvedenie (demo)"
+    }
+   ],
+   "steps": [
+    "Naplánuj štruktúru skladby (aspoň 32 taktov) a rozdeľ úlohy.",
+    "Postav skladbu z patternov a doplň ju hraním na padoch.",
+    "Uprav dynamiku v Graph Edit a vyvaž mix v Channel Mixer.",
+    "Nahraj projekt (.flp) a export na Google Drive a krátko predveď track naživo."
+   ],
+   "chapter": 10,
+   "page": 21
+  }
+ }
+];
+
+const AVC=[{bg:"#EEEDFE",tc:"#3C3489"},{bg:"#E1F5EE",tc:"#085041"},{bg:"#E6F1FB",tc:"#0C447C"},{bg:"#FAEEDA",tc:"#633806"},{bg:"#FBEAF0",tc:"#72243E"},{bg:"#EAF3DE",tc:"#27500A"}];
+const GBG=['','#EAF3DE','#E6F1FB','#FAEEDA','#FAECE7','#FCEBEB'];
+const GTC=['','#27500A','#0C447C','#633806','#712B13','#791F1F'];
+const GL=['','Výborný','Chválitebný','Dobrý','Dostatočný','Nedostatočný'];
+
+// Selfcheck: v tímovom režime pribudne položka o rozdelení rolí. Cvičenie 9 ju má vo vlastnom
+// znení priamo v zozname (ownTeamItem), preto sa tam nepridáva druhá.
+const TEAM_CK='Úlohy v tíme rozdelené podľa rolí a v komentári je uvedené, kto čo urobil';
+function ckItems(ex,isTeam){return isTeam&&!ex.ownTeamItem?ex.checklist.concat([TEAM_CK]):ex.checklist;}
+function ckCount(ex,isTeam,ck){return ckItems(ex,isTeam).reduce((n,_,i)=>n+(ck&&ck[i]?1:0),0);}
+
+const LS_KEY='flpadState';
+function loadState(){
+  try{
+    const raw=localStorage.getItem(LS_KEY);
+    if(raw){const parsed=JSON.parse(raw);return Object.assign({sel:null,mode:{},members:{},checked:{},uploads:{},comment:{},link:{},subs:[],result:null,tutOpen:{}},parsed,{result:null,members:{},uploads:{},cfg:null});}
+  }catch(e){console.warn('Nepodarilo sa načítať uložený stav:',e);}
+  return {sel:null,mode:{},members:{},checked:{},uploads:{},comment:{},link:{},subs:[],result:null,tutOpen:{},cfg:null};
+}
+let S=loadState();
+function persist(){
+  try{
+    // Priložené súbory (obrázky v base64) sa neukladajú — zaplnili by localStorage a stratili by sa komentáre.
+    const toSave={mode:S.mode,checked:S.checked,comment:S.comment,link:S.link,subs:S.subs,tutOpen:S.tutOpen,code:S.code||''};
+    localStorage.setItem(LS_KEY,JSON.stringify(toSave));
+  }catch(e){console.warn('Nepodarilo sa uložiť stav (localStorage plné alebo nedostupné):',e);}
+}
+
+function ini(n){const p=(n||'??').trim().split(/\s+/);return p.length>=2?(p[0][0]+p[p.length-1][0]).toUpperCase():(n||'??').slice(0,2).toUpperCase()}
+function av(n,i){const c=AVC[i%AVC.length];return`<div class="avatar" style="background:${c.bg};color:${c.tc};" title="${n}">${ini(n)}</div>`}
+
+const GEX=()=>EX.filter(e=>!e.intro);  // hodnotené cvičenia (bez úvodu)
+
+function renderSidebar(){
+  const el=document.getElementById('sidebar');if(!el)return;
+  el.innerHTML=EX.map(ex=>{
+    const sel=S.sel===ex.id?'sel':'';
+    const last=S.subs.filter(s=>s.exId===ex.id).slice(-1)[0];
+    const gb=last?`<span class="badge" style="background:${GBG[last.grade]};color:${GTC[last.grade]};font-size:10px;padding:2px 7px;border-radius:99px;font-weight:500;">Zn. ${last.grade}</span>`:'';
+    const tb=ex.intro?`<span class="badge bs">úvod</span>`:ex.team?`<span class="badge bt">${ex.defMode==='team'?'tím / solo':'solo / tím'}</span>`:`<span class="badge bs">solo</span>`;
+    return`<div class="ex-item ${sel}" onclick="selEx(${ex.id})">
+      <div class="ex-dot" style="background:${ex.color};color:${ex.tc};"><i class="ti ${ex.ic}" style="font-size:13px;" aria-hidden="true"></i></div>
+      <div class="ex-info">
+        <div class="ex-num">${ex.intro?'Úvod':'Cvičenie '+ex.id}</div>
+        <div class="ex-name">${ex.short}</div>
+        <div class="ex-badges">${tb}${gb}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function selEx(id){
+  S.sel=id;
+  const ex=EX.find(e=>e.id===id);
+  if(!S.mode[id])S.mode[id]=ex.team?(ex.defMode||'team'):'solo';
+  if(!S.members[id])S.members[id]=(ex.team&&S.mode[id]==='team')?ex.roles.map(r=>({sid:'',role:r})):[{sid:'',role:''}];
+  if(!S.checked[id])S.checked[id]={};
+  if(!S.uploads[id])S.uploads[id]=[];
+  S.result=S.subs.filter(s=>s.exId===id).slice(-1)[0]||null;
+  renderSidebar();renderMain();
+}
+
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+
+// Aktívna trieda a zoznam mien (verejné, bez hesla)
+// Žiak zadá KÓD TRIEDY od učiteľa; server vráti zoznam mien len jeho triedy.
+function normCode(v){return String(v||'').toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,12);}
+async function loadConfig(){
+  const code=normCode(S.code);
+  if(!code){S.cfg={ok:false,reason:'need_code'};if(S.sel)renderMain();return;}
+  try{const r=await fetch('/api/config?code='+encodeURIComponent(code),{cache:'no-store'});S.cfg=await r.json();}
+  catch(e){S.cfg={ok:false,reason:'offline'};}
+  if(S.cfg&&S.cfg.reason==='bad_code'){S.code='';persist();}   // neplatný kód sa nezapamätá
+  if(S.sel)renderMain();
+}
+function submitCode(){
+  const el=document.getElementById('code-in');
+  const c=normCode(el?el.value:'');
+  if(c.length<4){alert('Zadaj kód triedy, ktorý ti dal učiteľ.');return;}
+  S.code=c;S.members={};S.cfg=null;persist();if(S.sel)selEx(S.sel);else renderMain();loadConfig();
+}
+function changeClass(){
+  S.code='';S.members={};S.subs=[];S.result=null;S.cfg={ok:false,reason:'need_code'};persist();
+  if(S.sel)selEx(S.sel);else{renderSidebar();renderMain();}
+}
+function studentById(sid){return (S.cfg&&S.cfg.cls?S.cfg.cls.students:[]).find(s=>s.id===sid)||null;}
+function cfgBannerHtml(){
+  if(!S.cfg)return`<div class="infobanner ib-purple"><div class="infobanner-icon"><i class="ti ti-loader" aria-hidden="true"></i></div><div class="infobanner-body">Načítavam zoznam triedy…</div></div>`;
+  if(S.cfg.ok)return`<div style="font-size:12.5px;color:var(--color-text-secondary);margin-bottom:8px;display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><i class="ti ti-school" aria-hidden="true"></i> Trieda: <strong>${esc(S.cfg.cls.name)}</strong> <button type="button" class="btn-s" style="padding:3px 10px;font-size:12px;" onclick="changeClass()">Zmeniť triedu</button></div>`;
+  if(S.cfg.reason==='need_code'||S.cfg.reason==='bad_code'){
+    const err=S.cfg.reason==='bad_code'?'<div style="color:#b3261e;font-size:12.5px;margin-bottom:6px;">Tento kód triedy nesedí. Skontroluj ho a skús znova.</div>':'';
+    return`<div class="infobanner ib-purple"><div class="infobanner-icon"><i class="ti ti-key" aria-hidden="true"></i></div><div class="infobanner-body"><strong>Zadaj kód svojej triedy</strong> (dá ti ho učiteľ). Potom sa ti zobrazí zoznam tvojej triedy.${err}<div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;"><input type="text" id="code-in" maxlength="12" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="napr. K7M2QX" style="max-width:170px;text-transform:uppercase;letter-spacing:2px;" onkeydown="if(event.key==='Enter')submitCode()"><button type="button" class="btn-p" style="padding:8px 16px;font-size:13px;" onclick="submitCode()">Potvrdiť</button></div></div></div>`;
+  }
+  const msg=S.cfg.reason==='no_class'?'Učiteľ zatiaľ nenastavil triedu — odovzdávanie bude možné, až keď ju vytvorí.'
+    :S.cfg.reason==='no_db'?'Server nemá pripojenú databázu — odovzdanie sa neuloží u učiteľa. Povedz to učiteľovi.'
+    :'Nepodarilo sa načítať zoznam triedy. Skontroluj pripojenie a obnov stránku.';
+  return`<div class="infobanner ib-amber"><div class="infobanner-icon"><i class="ti ti-alert-triangle" aria-hidden="true"></i></div><div class="infobanner-body">${msg}</div></div>`;
+}
+// <option>y zo zoznamu triedy; žiaci vybraní v iných riadkoch tímu sa nenaponúkajú
+function rosterOptionsHtml(sel,taken){
+  const list=S.cfg&&S.cfg.cls?S.cfg.cls.students:[];
+  if(!list.length)return'<option value="">— zoznam triedy nie je k dispozícii —</option>';
+  return'<option value="">— vyber žiaka zo zoznamu —</option>'+list.filter(s=>s.id===sel||!(taken||[]).includes(s.id)).map(s=>`<option value="${s.id}" ${s.id===sel?'selected':''}>${esc(s.name)}</option>`).join('');
+}
+function setSid(id,i,v){updM(id,i,'sid',v);renderMain();}
+function saveNoteHtml(status){
+  if(status==='saved')return'<div class="save-note sn-ok"><i class="ti ti-circle-check"></i> Odovzdanie je uložené u učiteľa. Nemusíš nič sťahovať ani posielať.</div>';
+  if(status==='pending')return'<div class="save-note sn-warn"><i class="ti ti-clock"></i> AI sa nepodarilo vyhodnotiť, ale tvoje odovzdanie je zaznamenané — známku určí učiteľ. Hodnotenie vyššie je len orientačný odhad.</div>';
+  if(status==='nodb')return'<div class="save-note sn-warn"><i class="ti ti-alert-triangle"></i> Server nemá pripojenú databázu, preto sa odovzdanie u učiteľa neuložilo. Oznám to učiteľovi.</div>';
+  return'<div class="save-note sn-bad"><i class="ti ti-alert-circle"></i> Odovzdanie sa nepodarilo uložiť. Hodnotenie vyššie je len orientačný odhad — skús odoslať znova.</div>';
+}
+
+
+function renderIntro(ex){
+  const t=ex.tut||{};
+  document.getElementById('main-area').innerHTML=`
+  <div class="infobanner ib-purple" style="margin-bottom:1rem;"><div class="infobanner-icon"><i class="ti ti-info-circle" aria-hidden="true"></i></div><div class="infobanner-body"><strong>Úvod — neodovzdáva sa a nehodnotí.</strong> Hodnotia sa cvičenia 2 až 10. Tu si len prečítaš, čo treba urobiť raz a čo skontrolovať pred každým nahrávaním.</div></div>
+  <div style="font-size:17px;font-weight:500;margin-bottom:.4rem;">${ex.title}</div>
+  <div style="font-size:13.5px;color:var(--color-text-secondary);margin-bottom:1rem;">${ex.goal}</div>
+  <div class="tut-wrap"><div class="tut-body open">
+    <div class="tut-theory">${t.theory||''}</div>
+    ${(t.groups||[]).map(g=>`<div style="font-weight:500;margin:12px 0 6px;color:#3C3489;">${g.h}</div><div class="tut-steps">${g.steps.map((x,i)=>`<div class="tut-step"><span class="tut-step-n">${i+1}.</span><span>${x}</span></div>`).join('')}</div>`).join('')}
+    ${(t.imgs||[]).map(im=>`<div class="tut-img-wrap"><img src="${im.src}" alt="${esc(im.cap||'')}" class="tut-img" loading="lazy"><div class="tut-img-cap">${im.cap||''}</div></div>`).join('')}
+    <div class="tut-links">${t.page?`<a class="tut-book-link" href="${BOOK}#page=${t.page}" target="_blank" rel="noopener"><i class="ti ti-book-2" style="font-size:13px;" aria-hidden="true"></i>Podrobný výklad v učebnici</a>`:''}<a class="tut-book-link" href="${BOOK}" target="_blank" rel="noopener"><i class="ti ti-book" style="font-size:13px;" aria-hidden="true"></i>Celá učebnica (PDF) →</a></div>
+  </div></div>`;
+}
+
+function renderMain(){
+  const ex=EX.find(e=>e.id===S.sel);
+  if(!ex){document.getElementById('main-area').innerHTML=`<div class="hint-box"><i class="ti ti-hand-click" aria-hidden="true"></i>Vyber cvičenie zo zoznamu</div>`;return;}
+  if(ex.intro){renderIntro(ex);return;}
+  const mode=S.mode[ex.id];const isTeam=mode==='team';
+  const mbrs=S.members[ex.id]||[];
+  const ck=S.checked[ex.id]||{};
+  const items=ckItems(ex,isTeam);
+  const ckN=ckCount(ex,isTeam,ck);
+  const ckT=items.length;
+  const pct=Math.round(ckN/ckT*100);
+
+  const prev=S.subs.filter(s=>s.exId===ex.id);
+  let prevH='';
+  if(prev.length>0){const l=prev[prev.length-1];prevH=`<div class="infobanner ib-purple" style="margin-bottom:1rem;"><div class="infobanner-icon"><i class="ti ti-history" aria-hidden="true"></i></div><div class="infobanner-body"><strong>${prev.length}× odovzdané</strong> · Posledná zn.: <strong>${l.grade} – ${GL[l.grade]}</strong> (${l.total} bodov)</div></div>`;}
+
+  const ciCards=ex.criteria.map(c=>`<div class="ci-card" style="background:${ex.color};border-color:transparent;"><div class="ci-name" style="color:${ex.tc};">${c.n}</div><div class="ci-pts" style="color:${ex.tc};">max ${c.m} b.</div></div>`).join('');
+
+  const tutOpen=S.tutOpen&&S.tutOpen[ex.id];
+  const tutH=ex.tut?`<div class="tut-wrap">
+    <button class="tut-toggle ${tutOpen?'open':''}" onclick="togTut(${ex.id})">
+      <i class="ti ti-book-2" style="font-size:15px;color:#534AB7;" aria-hidden="true"></i>
+      <span class="tut-toggle-title">Tutoriál k tomuto cvičeniu — teória a postup</span>
+      <i class="ti ti-chevron-right chev" aria-hidden="true"></i>
+    </button>
+    <div class="tut-body ${tutOpen?'open':''}">
+      <div class="tut-theory">${ex.tut.theory}</div>
+      ${(ex.tut.imgs||[]).map(im=>`<div class="tut-img-wrap"><img src="${im.src}" alt="${esc(im.cap||'')}" class="tut-img" loading="lazy"><div class="tut-img-cap">${im.cap||''}</div></div>`).join('')}
+      <div class="tut-steps">${ex.tut.steps.map((s,i)=>`<div class="tut-step"><span class="tut-step-n">${ex.id}.${i+1}</span><span>${s}</span></div>`).join('')}</div>
+      <div class="tut-links">
+        ${ex.tut.page?`<a class="tut-book-link" href="${BOOK}#page=${ex.tut.page}" target="_blank" rel="noopener"><i class="ti ti-book-2" style="font-size:13px;" aria-hidden="true"></i>Podrobný výklad — Cvičenie ${ex.tut.chapter} v učebnici (str. ${ex.tut.page}) →</a>`:''}
+        <a class="tut-book-link" href="${BOOK}#page=${BOOK_PAGES.glossary}" target="_blank" rel="noopener"><i class="ti ti-abc" style="font-size:13px;" aria-hidden="true"></i>Slovník pojmov (str. ${BOOK_PAGES.glossary}) →</a>
+        <a class="tut-book-link" href="${BOOK}" target="_blank" rel="noopener"><i class="ti ti-book" style="font-size:13px;" aria-hidden="true"></i>Celá učebnica (PDF) →</a>
+      </div>
+    </div>
+  </div>`:'';
+
+  const modeSection=ex.team?`<div class="mode-toggle">
+    <button class="mode-btn ${mode==='team'?'sel-team':''}" onclick="setMode(${ex.id},'team')">
+      <div class="mode-icon-wrap"><i class="ti ti-users" style="font-size:17px;" aria-hidden="true"></i></div>
+      <div><div class="mode-txt">Tímové</div><div class="mode-sub">2–4 členovia, odporúčané 3</div></div>
+    </button>
+    <button class="mode-btn ${mode==='solo'?'sel-solo':''}" onclick="setMode(${ex.id},'solo')">
+      <div class="mode-icon-wrap"><i class="ti ti-user" style="font-size:17px;" aria-hidden="true"></i></div>
+      <div><div class="mode-txt">Individuálne</div><div class="mode-sub">samostatná práca</div></div>
+    </button>
+  </div>`:`<div class="infobanner ib-purple" style="margin-bottom:1rem;"><div class="infobanner-icon"><i class="ti ti-user" aria-hidden="true"></i></div><div class="infobanner-body"><strong>Individuálne cvičenie</strong> – vypracovávaš samostatne</div></div>`;
+
+  const planH=(isTeam&&ex.plan)?`<div class="team-plan">
+    <div class="team-plan-h"><i class="ti ti-users" aria-hidden="true"></i>Rozdelenie úloh v tíme — odporúčané roly</div>
+    ${ex.plan.map(p=>`<div class="team-plan-row"><span class="team-plan-role">${esc(p.r)}</span><span class="team-plan-task">${esc(p.t)}</span></div>`).join('')}
+    <div class="team-plan-note">Tím má 2 až 4 členov. Odovzdať stačí jednému — odovzdanie sa započíta všetkým členom. V komentári uveďte, kto čo urobil.</div>
+  </div>`:'';
+
+  let membersH='';
+  const takenSids=mbrs.map(m=>m.sid).filter(Boolean);
+  if(isTeam){
+    const rows=mbrs.map((m,i)=>`<div class="mrow">
+      <select class="mrow-name" onchange="setSid(${ex.id},${i},this.value)">${rosterOptionsHtml(m.sid,takenSids)}</select>
+      <select onchange="updM(${ex.id},${i},'role',this.value)" style="width:135px;">
+        ${(ex.roles||[]).map(r=>`<option ${m.role===r?'selected':''}>${r}</option>`).join('')}
+      </select>
+      <button class="mrm" onclick="rmM(${ex.id},${i})" aria-label="Odstrániť">&times;</button>
+    </div>`).join('');
+    membersH=`<div class="field"><div class="field-label"><i class="ti ti-users" style="font-size:12px;" aria-hidden="true"></i>Členovia tímu — vyber mená zo zoznamu</div>
+      <div class="members-grid">${rows}</div>
+      <button class="add-m" onclick="addM(${ex.id})"><i class="ti ti-plus" style="font-size:13px;" aria-hidden="true"></i>Pridať člena tímu</button>
+    </div>`;
+  } else {
+    membersH=`<div class="field"><div class="field-label"><i class="ti ti-user" style="font-size:12px;" aria-hidden="true"></i>Kto si? Vyber svoje meno</div>
+      <select onchange="setSid(${ex.id},0,this.value)">${rosterOptionsHtml(mbrs[0]&&mbrs[0].sid,[])}</select>
+    </div>`;
+  }
+  membersH=cfgBannerHtml()+membersH;
+
+  const chkH=items.map((item,i)=>{const c=ck[i]?'ck':'';return`<div class="ck-item ${c}" onclick="togCk(${ex.id},${i})">
+    <input type="checkbox" ${ck[i]?'checked':''} onclick="event.stopPropagation();togCk(${ex.id},${i})" aria-label="${item}">
+    <span>${item}</span>
+  </div>`}).join('');
+
+  const chips=(S.uploads[ex.id]||[]).map((f,i)=>`<div class="chip" title="${fileKindLabel(f)}"><i class="ti ${f.kind==='image'?'ti-photo':'ti-file'}" style="font-size:12px;color:${f.kind==='image'?'#0F6E56':'#BA7517'};" aria-hidden="true"></i>${esc(f.name)} (${f.size})<span class="chip-x" onclick="rmF(${ex.id},${i})" aria-label="Odstrániť">&times;</span></div>`).join('');
+
+  const kw=ex.kw.slice(0,6).map(k=>`<span class="kw-pill">${k}</span>`).join('');
+
+  document.getElementById('main-area').innerHTML=`<div class="form-card fi">
+    <div class="form-hero-band">
+      <div class="form-hero-inner">
+        <div class="fh-tag"><i class="ti ${ex.ic}" style="font-size:13px;" aria-hidden="true"></i>Cvičenie ${ex.id} · ${ex.team?'individuálne alebo tímové':'individuálne'}</div>
+        <div class="fh-title">${ex.title}</div>
+        <div class="fh-goal">${isTeam&&ex.goalTeam?ex.goalTeam:ex.goal}</div>
+        <div class="fh-kw">${kw}</div>
+      </div>
+    </div>
+    <div class="form-body">
+      ${prevH}
+      <div class="slab" style="margin-bottom:8px;">Hodnotiace kritériá</div>
+      <div class="criteria-infographic">${ciCards}</div>
+      <div style="font-size:11.5px;color:var(--color-text-secondary);margin:-4px 0 12px;">Body → známka: 86–100 = 1, 70–85 = 2, 56–69 = 3, 40–55 = 4, 0–39 = 5. <a href="${BOOK}#page=${BOOK_PAGES.grading}" target="_blank" rel="noopener" style="color:#0C447C;">Tabuľka klasifikácie v učebnici (str. ${BOOK_PAGES.grading})</a></div>
+      ${tutH}
+      ${modeSection}
+      ${planH}
+      ${membersH}
+      <div class="field">
+        <div class="field-label"><i class="ti ti-checkbox" style="font-size:12px;" aria-hidden="true"></i>Selfcheck - zoznam pred odovzdaním
+          <span style="margin-left:auto;font-size:11px;color:#534AB7;font-weight:500;">${ckN}/${ckT} splnených</span>
+        </div>
+        <div class="ck-progress"><div class="ck-bar-bg"><div class="ck-bar-fill" style="width:${pct}%;"></div></div><div class="ck-label">${pct}%</div></div>
+        <div class="checklist">${chkH}</div>
+      </div>
+      <div class="field">
+        <div class="field-label"><i class="ti ti-paperclip" style="font-size:12px;" aria-hidden="true"></i>Priložené súbory (screenshoty z FL Studia, fotky ovládača)</div>
+        <div class="shot-req">
+          <div class="shot-req-h"><i class="ti ti-camera" aria-hidden="true"></i>Požiadavky na screenshoty, aby ich AI vedela reálne vyhodnotiť</div>
+          <ul>
+            <li><strong>Formát:</strong> .png, .jpg, .jpeg, .webp alebo .gif — <strong>nie .HEIC</strong> (bežné pri fotkách z iPhonu). Ak fotíš mobilom, over si formát .jpg, alebo radšej urob screenshot priamo na počítači.</li>
+            <li><strong>Počet a veľkosť:</strong> AI vyhodnotí najviac <strong>4 obrázky</strong> (každý do 15 MB — appka ho pred odoslaním automaticky zmenší). Ďalšie obrázky sa len zaznamenajú. Vyber tie, ktoré najlepšie dokazujú prácu.</li>
+            <li><strong>Ostrosť:</strong> žiadne rozmazané fotky obrazovky spod uhla — nastavenia (rozlíšenie, kodek, keyframes, hodnoty v paneloch) musia byť čitateľné.</li>
+            <li><strong>Čo má byť vidno pre toto cvičenie:</strong> ${ex.kw.slice(0,6).join(', ')}.</li>
+            <li>Zvukové nahrávky, videá a projektové súbory (.flp) AI obsahovo <strong>nevie</strong> prehrať ani počuť — nahraj ich na Google Drive. Tu sa zaznamená len názov súboru; rozhodujúci je aj konkrétny komentár nižšie.</li>
+          </ul>
+          <button type="button" class="shot-req-btn" onclick="openExample()"><i class="ti ti-scale" aria-hidden="true"></i>Zobraziť ukážku: zlé vs. dobré odovzdanie</button>
+        </div>
+        <div class="upload-zone" onclick="document.getElementById('file-input-${ex.id}').click()" role="button" tabindex="0" aria-label="Priložiť súbory">
+          <i class="ti ti-upload uz-icon" aria-hidden="true"></i>
+          <div class="uz-t">Klikni pre pridanie súborov</div>
+          <div class="uz-h">PNG · JPG · WEBP · GIF (screenshoty, max. 4 pre AI) · zvuk, videá a iné súbory sa len zaznamenajú</div>
+          <input type="file" id="file-input-${ex.id}" multiple style="display:none;" onchange="handleFiles(${ex.id},this)">
+        </div>
+        ${chips?`<div class="chips">${chips}</div>`:''}
+      </div>
+      <div class="field">
+        <div class="field-label"><i class="ti ti-brand-google-drive" style="font-size:12px;" aria-hidden="true"></i>Odkaz na súbory na Google Drive <span style="font-weight:400;text-transform:none;letter-spacing:0;">(povinné)</span></div>
+        <input type="text" placeholder="https://drive.google.com/…" value="${esc(S.link[ex.id]||'')}" oninput="S.link[${ex.id}]=this.value;persist()">
+      </div>
+      <div class="field">
+        <div class="field-label"><i class="ti ti-notes" style="font-size:12px;" aria-hidden="true"></i>Komentár a popis postupu</div>
+        <textarea placeholder="Opíš čo ${isTeam?'ste robili':'si robil/a'}, aké problémy ${isTeam?'ste riešili':'si riešil/a'} a ako ste ich vyriešili. Použi odborné pojmy (${ex.kw.slice(0,3).join(', ')}...)." oninput="S.comment[${ex.id}]=this.value;persist()">${S.comment[ex.id]||''}</textarea>
+      </div>
+      <div class="field">
+        <div class="field-label"><i class="ti ti-lock" style="font-size:12px;" aria-hidden="true"></i>Osobný PIN <span style="font-weight:400;text-transform:none;letter-spacing:0;">(povinný, dostal/a si ho od učiteľa)</span></div>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+          <input type="password" inputmode="numeric" autocomplete="off" maxlength="4" id="pin-${ex.id}" placeholder="••••" style="max-width:110px;letter-spacing:4px;">
+          ${isTeam?`<select id="by-${ex.id}" onfocus="fillBy(${ex.id})" style="max-width:260px;"><option value="">Kto z tímu odovzdáva…</option></select>`:''}
+        </div>
+        ${isTeam?'<div style="font-size:11.5px;color:var(--color-text-secondary);margin-top:4px;">Pri tíme zadáva PIN ten člen, ktorý odovzdáva. Odovzdanie platí celému tímu a vidno, kto ho urobil.</div>':''}
+        <div style="font-size:11.5px;color:var(--color-text-secondary);margin-top:4px;">Spolupráca je v poriadku, odovzdať však treba vlastnú prácu a postup musíš vedieť vysvetliť. Odovzdania sa porovnávajú a náhodne sa môžeme opýtať na postup.</div>
+      </div>
+      <div class="btn-row">
+        <button class="btn-p" id="sbtn-${ex.id}" onclick="submitWork(${ex.id})"><i class="ti ti-send" style="font-size:13px;" aria-hidden="true"></i>Odovzdať a ohodnotiť</button>
+        <button class="btn-s" onclick="resetF(${ex.id})">Vymazať</button>
+      </div>
+      <div id="eval-${ex.id}"></div>
+    </div>
+  </div>`;
+  if(S.result&&S.result.exId===ex.id)setTimeout(()=>renderResult(S.result),50);
+}
+
+function setMode(id,m){if(S.mode[id]===m)return;S.mode[id]=m;const ex=EX.find(e=>e.id===id);const keep=(S.members[id]&&S.members[id][0]&&S.members[id][0].sid)||'';if(m==='team'){S.members[id]=ex.roles.map((r,i)=>({sid:i===0?keep:'',role:r}));}else{S.members[id]=[{sid:keep,role:''}];}persist();renderMain()}
+function updM(id,i,f,v){if(!S.members[id])S.members[id]=[];if(!S.members[id][i])S.members[id][i]={};S.members[id][i][f]=v;persist()}
+function addM(id){const ex=EX.find(e=>e.id===id);if(!S.members[id])S.members[id]=[];if(S.members[id].length>=4)return;S.members[id].push({sid:'',role:ex.roles[Math.min(S.members[id].length,ex.roles.length-1)]});persist();renderMain()}
+function rmM(id,i){if(S.members[id].length<=1)return;S.members[id].splice(i,1);persist();renderMain()}
+function togCk(id,i){S.checked[id][i]=!S.checked[id][i];persist();renderMain();renderSidebar()}
+function togTut(id){S.tutOpen[id]=!S.tutOpen[id];renderMain()}
+function openExample(){document.getElementById('example-modal').classList.add('active')}
+function closeExample(){document.getElementById('example-modal').classList.remove('active')}
+
+// ============================================================
+// Správa súborov — skutočné čítanie obrázkov (base64) na odoslanie AI
+// ============================================================
+const SUPPORTED_IMAGE_EXT=['png','jpg','jpeg','webp','gif'];
+const MAX_IMAGE_BYTES=15*1024*1024;   // pôvodný súbor; pred odoslaním sa zmenší
+const MAX_AI_IMAGES=4;                // max. počet obrázkov, ktoré uvidí AI
+const AI_IMG_EDGE=1400;               // dlhšia strana obrázka v px po zmenšení
+const AI_IMG_QUALITY=0.82;            // kvalita JPEG po zmenšení
+const MAX_PAYLOAD_CHARS=3_600_000;    // Vercel povoľuje telo požiadavky max. ~4,5 MB
+// Zmenší obrázok na max. AI_IMG_EDGE px a prevedie na JPEG (base64 bez hlavičky).
+// Výrazne znižuje vstupné tokeny aj veľkosť požiadavky; text na screenshotoch ostáva čitateľný.
+async function imageToJpegBase64(file,edge,q){
+  const bmp=await createImageBitmap(file);
+  const r=Math.min(1,edge/Math.max(bmp.width,bmp.height));
+  const w=Math.max(1,Math.round(bmp.width*r)),h=Math.max(1,Math.round(bmp.height*r));
+  const cv=document.createElement('canvas');cv.width=w;cv.height=h;
+  const ctx=cv.getContext('2d');ctx.fillStyle='#fff';ctx.fillRect(0,0,w,h);ctx.drawImage(bmp,0,0,w,h);
+  if(bmp.close)bmp.close();
+  return cv.toDataURL('image/jpeg',q).split(',')[1];
+}
+function fileKindLabel(f){
+  switch(f.kind){
+    case 'image': return 'obrázok — AI ho reálne uvidí';
+    case 'image-extra': return 'nad limit 4 obrázkov — AI ho neuvidí, zaznamená sa len názov';
+    case 'heic-unsupported': return 'HEIC nie je podporovaný — prekonvertuj na JPG/PNG';
+    case 'image-too-large': return 'obrázok je príliš veľký (nad 15 MB) — zmenši ho';
+    case 'unreadable': return 'súbor sa nepodarilo načítať';
+    default: return 'zvuk/video/iný súbor — obsah sa neanalyzuje, len sa zaznamená názov';
+  }
+}
+async function handleFiles(id,input){
+  if(!input.files.length)return;
+  const incoming=Array.from(input.files);
+  input.value='';
+  if(!S.uploads[id])S.uploads[id]=[];
+  for(const f of incoming){
+    const ext=(f.name.split('.').pop()||'').toLowerCase();
+    const sizeStr=(f.size/(1024*1024)).toFixed(2)+' MB';
+    const isSupportedImg=SUPPORTED_IMAGE_EXT.includes(ext);
+    const isHeic=ext==='heic'||ext==='heif';
+    const nImg=S.uploads[id].filter(x=>x.kind==='image').length;
+    if(isSupportedImg&&f.size<=MAX_IMAGE_BYTES){
+      if(nImg>=MAX_AI_IMAGES){S.uploads[id].push({name:f.name,size:sizeStr,kind:'image-extra'});continue;}
+      try{
+        const base64=await imageToJpegBase64(f,AI_IMG_EDGE,AI_IMG_QUALITY);
+        S.uploads[id].push({name:f.name,size:sizeStr,kind:'image',mime:'image/jpeg',base64});
+      }catch(e){S.uploads[id].push({name:f.name,size:sizeStr,kind:'unreadable'});}
+    }else if(isHeic){
+      S.uploads[id].push({name:f.name,size:sizeStr,kind:'heic-unsupported'});
+    }else if(isSupportedImg){
+      S.uploads[id].push({name:f.name,size:sizeStr,kind:'image-too-large'});
+    }else{
+      S.uploads[id].push({name:f.name,size:sizeStr,kind:'unanalyzable'});
+    }
+  }
+  renderMain();
+}
+function rmF(id,i){S.uploads[id].splice(i,1);persist();renderMain()}
+function resetF(id){S.checked[id]={};S.uploads[id]=[];S.comment[id]='';S.link[id]='';S.result=null;persist();renderMain()}
+
+function evidenceFallback(ex,ckN,ups,comment,ckT){
+  const totalChecks=ckT||ex.checklist.length;
+  const rawPct=Math.round((ckN/totalChecks)*100);
+  const hasImage=ups.some(f=>f.kind==='image');
+  const hasAnyFile=ups.length>0;
+  const hasDetailedComment=!!comment&&comment.trim().length>=60;
+  const hasSomeComment=!!comment&&comment.trim().length>=15;
+  // POZOR: toto je len lokálny núdzový odhad, spúšťa sa keď /api/evaluate nie je dostupné
+  // (napr. index.html otvorený priamo ako súbor, bez servera). Nevie a nikdy nemôže overiť,
+  // či priložený súbor a komentár SKUTOČNE súvisia so zadaním — iba že existujú a majú
+  // dostatočnú dĺžku. Preto je zámerne prísny a konzervatívny, aj pri "plnom" dôkaze.
+  let factor;
+  if(hasImage&&hasDetailedComment)factor=0.5;
+  else if(hasImage||hasDetailedComment)factor=0.3;
+  else if(hasSomeComment||hasAnyFile)factor=0.15;
+  else factor=0.05;
+  const total=Math.round(rawPct*factor);
+  const grade=Math.max(3,Math.min(5,6-Math.round(total/20)));
+  const summary=`Toto NIE JE overené AI hodnotenie — je to len lokálny núdzový odhad, ktorý sa spustil, pretože appka sa nevedela spojiť s /api/evaluate (napr. index.html bol otvorený priamo ako súbor, alebo Vercel deployment nemá nastavený API kľúč). Tento odhad iba overuje, či súbor/komentár EXISTUJE a má dostatočnú dĺžku — vôbec nekontroluje, či sa reálne vzťahuje na zadanie. Pre skutočné overenie obsahu je nutné appku spustiť cez nasadený Vercel s funkčným /api/evaluate.`;
+  return {
+    grade,total,criteria:{},
+    strengths: "Práca bola formálne odovzdaná do systému.",
+    improvements: "Over funkčnosť /api/evaluate (nasadenie na Vercel + ANTHROPIC_API_KEY), aby si dostal skutočné AI hodnotenie obsahu, nie len tento formálny odhad.",
+    summary
+  };
+}
+
+function fillBy(id){
+  const sel=document.getElementById('by-'+id);if(!sel)return;
+  const cur=sel.value;
+  const rows=(S.members[id]||[]).filter(m=>m.sid);
+  sel.innerHTML='<option value="">Kto z tímu odovzdáva…</option>'+rows.map(m=>`<option value="${m.sid}" ${m.sid===cur?'selected':''}>${esc((studentById(m.sid)||{}).name||'')}</option>`).join('');
+}
+
+async function submitWork(id){
+  const ex=EX.find(e=>e.id===id);
+  const mode=S.mode[id];const isTeam=mode==='team';
+  const rows=(S.members[id]||[]).filter(m=>m.sid);
+  const sids=rows.map(m=>m.sid);
+  const mbrs=rows.map(m=>({name:(studentById(m.sid)||{}).name||'',role:m.role||''}));
+  const comment=S.comment[id]||'';
+  const ck=S.checked[id]||{};const items=ckItems(ex,isTeam);const ckN=ckCount(ex,isTeam,ck);
+  const ups=S.uploads[id]||[];
+  const names=mbrs.map(m=>m.name).join(', ')||'Anonymný';
+
+  if(!S.cfg||!S.cfg.cls){alert("Zoznam triedy nie je k dispozícii — odovzdať sa zatiaľ nedá. Obnov stránku, prípadne sa ozvi učiteľovi.");return;}
+  if(rows.length===0){alert("Vyber svoje meno (alebo mená členov tímu) zo zoznamu pred odovzdaním.");return;}
+  if(new Set(sids).size!==sids.length){alert("Rovnaký žiak je v tíme vybraný viackrát.");return;}
+  if(isTeam&&rows.length<2){alert("Pri tímovom odovzdaní vyber aspoň dvoch členov tímu — alebo prepni na individuálne.");return;}
+  if(!/^https:\/\/([a-z0-9-]+\.)*google\.com\//i.test((S.link[id]||'').trim())){alert("Vlož odkaz na svoje súbory na Google Drive (povinné) — začína https://drive.google.com/…");return;}
+  if(ups.length===0){alert("Musíš priložiť aspoň jeden súbor (napr. screenshot z FL Studia, prípadne fotka ovládača) — bez neho sa práca nedá odovzdať. Samotné zaškrtnutie Selfchecku nie je dôkaz o vykonanej práci.");return;}
+  if(!comment||comment.trim().length<15){alert("Doplň, prosím, aspoň krátky komentár (min. cca 15 znakov) o tom, čo a ako si robil — inak AI nemá podľa čoho overiť, že Selfcheck zodpovedá realite.");return;}
+
+  const pinEl=document.getElementById(`pin-${id}`);const pin=(pinEl?pinEl.value:'').trim();
+  if(!/^\d{4}$/.test(pin)){alert("Zadaj svoj 4-ciferný osobný PIN (dostaneš ho od učiteľa).");return;}
+  const byEl=document.getElementById(`by-${id}`);const by=isTeam?(byEl?byEl.value:''):sids[0];
+  if(!by||!sids.includes(by)){alert("Vyber, kto z tímu odovzdáva (a zadaj jeho PIN).");return;}
+  if(pinEl)pinEl.value='';  // PIN sa nikam neukladá a po odoslaní sa z poľa maže
+
+  const btn=document.getElementById(`sbtn-${id}`);if(btn)btn.disabled=true;
+  const evalEl=document.getElementById(`eval-${id}`);
+  if(evalEl)evalEl.innerHTML=`<div class="eval-load"><div class="spin"></div><span>AI hodnotí ${isTeam?'tímovú prácu':'individuálnu prácu'}…</span></div>`;
+
+  const imageFiles=ups.filter(f=>f.kind==='image');
+  const otherFiles=ups.filter(f=>f.kind!=='image');
+
+  // Prompt, rubrika, model aj limity sú na serveri (api/_prompt.js). Prehliadač posiela len údaje žiaka.
+
+
+  const roles={};if(isTeam)rows.forEach(m=>{if(m.role)roles[m.sid]=m.role;});
+  const images=imageFiles.map(f=>({mime:f.mime||'image/jpeg',data:f.base64}));
+  const checks=items.map((_,i)=>!!ck[i]);
+  const meta={classId:S.cfg.cls.id,code:normCode(S.code),exId:id,members:sids,by,pin,roles,checks,comm:comment,link:(S.link[id]||'').trim(),files:ups.map(f=>({name:f.name,kind:f.kind}))};
+  // Kontrola veľkosti požiadavky (Vercel: max. ~4,5 MB). Ak by bola väčšia, odošle sa menej obrázkov.
+  let imgSize=images.reduce((n,i)=>n+i.data.length,0);
+  while(images.length>1&&imgSize+(comment||'').length>MAX_PAYLOAD_CHARS){imgSize-=images.pop().data.length;}
+  let saveStatus='failed';  // saved | nodb | pending | failed
+  let p;
+  try{
+    const r=await fetch("/api/evaluate",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({meta,images})});
+    if(!r.ok){
+      const eb=await r.json().catch(()=>({}));
+      if(r.status===400||r.status===403||r.status===409||r.status===429||(r.status===500&&/PIN/.test(eb.error||''))){
+        // chyba odovzdania (napr. zmenená trieda) — nehodnotiť lokálne, nech to žiak opraví
+        alert(eb.error||"Odovzdanie sa nepodarilo.");
+        if(btn)btn.disabled=false;if(evalEl)evalEl.innerHTML='';
+        if(r.status===409)loadConfig();
+        return;
+      }
+      if(eb.savedPending)saveStatus='pending';
+      throw new Error(`API error: ${r.status} ${eb.error||''} ${eb.reason||''}`.trim());
+    }
+    const d=await r.json();
+    if(!d.record)throw new Error('Chýba hodnotenie v odpovedi');
+    p=d.record;
+    saveStatus=d.saved?'saved':'nodb';
+  }catch(e){
+    console.warn('AI hodnotenie zlyhalo, používam lokálny fallback:',e);
+    p=evidenceFallback(ex,ckN,ups,comment,items.length);
+  }
+  saveR(id,p,names,mbrs,isTeam,ckN,ups.length,saveStatus);
+  if(btn)btn.disabled=false;
+}
+
+function saveR(id,p,names,mbrs,isTeam,ckN,fc,saveStatus){
+  const ex=EX.find(e=>e.id===id);
+  const res={exId:id,names,mbrs,isTeam,grade:Math.max(1,Math.min(5,parseInt(p.grade)||3)),total:Math.max(0,Math.min(100,parseInt(p.total)||0)),criteria:p.criteria||{},strengths:p.strengths||'',improvements:p.improvements||'',summary:p.summary||'',ckN,ckT:ckItems(ex,isTeam).length,fc,ts:new Date().toLocaleTimeString('sk-SK',{hour:'2-digit',minute:'2-digit'}),date:new Date().toLocaleDateString('sk-SK'),saveStatus};
+  S.subs.push(res);S.result=res;persist();renderResult(res);renderSidebar();
+}
+
+function renderResult(res){
+  const ex=EX.find(e=>e.id===res.exId);
+  const el=document.getElementById(`eval-${res.exId}`);if(!el)return;
+  const bars=ex.criteria.map(c=>{const sc=res.criteria[c.k]!==undefined?res.criteria[c.k]:Math.round((res.total/100)*c.m);const pct=Math.round((sc/c.m)*100);const col=pct>=75?'#1D9E75':pct>=50?'#534AB7':pct>=35?'#BA7517':'#E24B4A';return`<div class="crit-row"><div class="cl">${c.n}</div><div class="cb"><div class="cf" style="width:${pct}%;background:${col};"></div></div><div class="cn">${sc}/${c.m}</div></div>`}).join('');
+  const teamH=res.isTeam&&res.mbrs&&res.mbrs.length>0?`<div style="margin-bottom:10px;"><div class="rst" style="margin-bottom:5px;">Tím</div><div style="display:flex;gap:5px;flex-wrap:wrap;align-items:center;">${res.mbrs.filter(m=>m.name).map((m,i)=>`${av(m.name,i)}<span style="font-size:12px;color:var(--color-text-secondary);margin-right:6px;">${esc(m.name)}${m.role?` <em style="color:var(--color-text-tertiary);">(${esc(m.role)})</em>`:''}</span>`).join('')}</div></div>`:'';
+  el.innerHTML=`<div class="result-wrap fi">
+    <div class="result-top">
+      <div class="gc g${res.grade}">${res.grade}</div>
+      <div class="rm"><h3>${GL[res.grade]} <span style="font-size:13px;font-weight:400;color:var(--color-text-secondary);">(${res.total} b.)</span></h3><p>${res.isTeam?`Tím: ${esc(res.names)}`:`Študent: ${esc(res.names)}`} · Selfcheck ${res.ckN}/${res.ckT} · ${res.fc} súborov · ${res.ts}</p></div>
+    </div>
+    <div class="rb">
+      ${teamH}
+      <div class="rs"><div class="rst">Hodnotiace kritériá</div>${bars}</div>
+      <div class="rs"><div class="rst">Zhrnutie</div><p>${esc(res.summary)}</p></div>
+      <div class="rs rs-g"><div class="rst">Silné stránky</div><p>${esc(res.strengths)}</p></div>
+      <div class="rs rs-r"><div class="rst">Na zlepšenie</div><p>${esc(res.improvements)}</p></div>
+      ${saveNoteHtml(res.saveStatus)}
+    </div>
+  </div>`;
+}
+
+function switchTab(t){
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',['student','teacher','overview'][i]===t));
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('panel-'+t).classList.add('active');
+  if(t==='teacher')renderTeacher();
+  if(t==='overview')renderOverview();
+}
+
+// ============================================================
+// Učiteľský prehľad — tabuľka žiakov × cvičení (dáta z databázy cez /api/teacher)
+// ============================================================
+function slugify(s){
+  return (s||'trieda').toString().trim().toLowerCase()
+    .replace(/[áäà]/g,'a').replace(/[čć]/g,'c').replace(/[ď]/g,'d').replace(/[éě]/g,'e')
+    .replace(/[íî]/g,'i').replace(/[ľĺ]/g,'l').replace(/[ňń]/g,'n').replace(/[óô]/g,'o')
+    .replace(/[ŕř]/g,'r').replace(/[šś]/g,'s').replace(/[ťţ]/g,'t').replace(/[úůü]/g,'u')
+    .replace(/[ýÿ]/g,'y').replace(/[žź]/g,'z').replace(/[^a-z0-9]+/g,'_').replace(/^_+|_+$/g,'')||'trieda';
+}
+
+let T={pw:sessionStorage.getItem('tp')||'',data:null,err:'',loading:false,classId:''};
+
+async function tApi(action,payload){
+  const r=await fetch('/api/teacher',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,password:T.pw,...(payload||{})})});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401){T.pw='';T.data=null;sessionStorage.removeItem('tp');throw new Error(d.error||'Nesprávne heslo.');}
+  if(!r.ok)throw new Error(d.error||('Chyba servera '+r.status));
+  return d;
+}
+
+async function teacherLogin(){
+  const v=document.getElementById('t-pw')?.value||'';
+  if(!v)return;
+  T.pw=v;T.err='';
+  try{await tApi('check');sessionStorage.setItem('tp',T.pw);await loadTeacher();}
+  catch(e){T.err=e.message;T.pw='';renderTeacher();}
+}
+
+function teacherLogout(){
+  T={pw:'',data:null,err:'',loading:false,classId:''};
+  sessionStorage.removeItem('tp');
+  renderTeacher();renderOverview();
+}
+
+async function loadTeacher(classId){
+  T.loading=true;T.err='';
+  if(classId!==undefined)T.classId=classId;
+  renderTeacher();
+  try{
+    T.data=await tApi('overview',T.classId?{classId:T.classId}:{});
+    if(T.data.cls)T.classId=T.data.cls.id;
+  }catch(e){T.err=e.message;}
+  T.loading=false;
+  renderTeacher();renderOverview();
+}
+
+function bestAttempt(rec){
+  const g=(rec.attempts||[]).filter(a=>!a.pending);
+  if(!g.length)return null;
+  return g.reduce((b,a)=>(a.total>b.total?a:b),g[0]);
+}
+
+function cellFor(sid,exId){
+  const d=T.data;
+  const ovr=d.ovr[sid+'|'+exId]||null;
+  const cands=d.subs.filter(s=>String(s.exId)===String(exId)&&s.members.includes(sid));
+  let best=null,bestRec=null;
+  cands.forEach(rec=>{const a=bestAttempt(rec);if(a&&(!best||a.total>best.total)){best=a;bestRec=rec;}});
+  let grade=null,total=null,state='none';
+  if(best){grade=best.grade;total=best.total;state='ok';}
+  else if(cands.length)state='pending';
+  if(ovr){grade=ovr.grade;state='ok';}
+  return{grade,total,state,ovr,cands,multi:cands.length>1,review:cands.some(r=>(r.attempts||[]).some(a=>a.review)),sim:cands.some(r=>(r.attempts||[]).some(a=>a.simFlag)),oral:((T.data&&T.data.oral||{})[`${sid}|${exId}`]||{}).result||null,team:!!(bestRec&&bestRec.members.length>1)};
+}
+
+function studentsOf(cls){return cls.students.filter(s=>s.name);}
+
+
+/* ---------- ústne preskúšanie (učiteľ) ---------- */
+function openOralDialog(){
+  const opts=GEX().map(e=>`<option value="${e.id}">${e.id}. ${esc(e.short)}</option>`).join('');
+  pinModal(`<div style="font-size:15px;font-weight:500;margin-bottom:6px;">Ústne preskúšanie — ${esc(T.data.cls.name)}</div>
+    <div style="font-size:12.5px;color:#6B7280;margin-bottom:10px;">Vylosuje žiakov a pripraví tri otázky z ich vlastnej práce. Odovzdania označené 🔁 alebo 🚩 majú pri losovaní prednosť. Kto prácu vytvoril, vie vysvetliť postup. Pomoc od spolužiaka je v poriadku, ak ho žiak pochopil.</div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:flex-end;margin-bottom:12px;">
+      <label style="font-size:12px;">Cvičenie<br><select id="or-ex">${opts}</select></label>
+      <label style="font-size:12px;">Koľko žiakov<br><input type="number" id="or-n" value="3" min="1" max="6" style="width:70px;"></label>
+      <label style="font-size:12px;">Známka najviac<br><select id="or-g">${[1,2,3,4,5].map(g=>`<option ${g===2?'selected':''}>${g}</option>`).join('')}</select></label>
+      <button class="btn-p" type="button" style="padding:9px 14px;font-size:13px;" onclick="oralPick()">Vylosovať</button>
+      <button class="btn-s" type="button" onclick="closePinModal()">Zavrieť</button></div>
+    <div id="or-out"></div>`);
+}
+async function oralPick(){
+  const out=document.getElementById('or-out');if(!out)return;
+  out.innerHTML='<div style="font-size:13px;color:#6B7280;">Losujem a pripravujem otázky…</div>';
+  try{
+    const r=await tApi('oralPick',{classId:T.data.cls.id,exId:document.getElementById('or-ex').value,n:document.getElementById('or-n').value,maxGrade:document.getElementById('or-g').value});
+    window.__oral=r;renderOral(r);
+  }catch(e){out.innerHTML=`<div class="save-note sn-bad">${esc(e.message)}</div>`;}
+}
+function renderOral(r){
+  const out=document.getElementById('or-out');if(!out)return;
+  if(!r.picked.length){out.innerHTML='<div style="font-size:13.5px;">Nikto nevyhovuje (žiadne odovzdanie s touto známkou, alebo už boli všetci preskúšaní).</div>';return;}
+  const done=T.data.oral||{};
+  out.innerHTML=`<div style="font-size:12.5px;color:#6B7280;margin-bottom:8px;">Cvičenie ${r.exId}: ${esc(r.exTitle)}. Vyžrebovaných ${r.picked.length} z ${r.eligible} vhodných.</div>`+
+  r.picked.map(p=>{const d=done[`${p.id}|${r.exId}`];return`<div style="border:.5px solid #C9C5DE;border-radius:10px;padding:10px 12px;margin-bottom:10px;" id="orc-${p.id}">
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;"><strong>${esc(p.name)}</strong><span style="font-size:12px;color:#6B7280;">známka ${p.grade}</span>${p.flagged?'<span title="mal 🔁 alebo 🚩">🔁🚩</span>':''}${p.team?`<span style="font-size:12px;color:#6B7280;">tím: ${p.team.map(esc).join(', ')}</span>`:''}<span id="orr-${p.id}" style="margin-left:auto;font-size:12.5px;">${d?(d.result==='ok'?'🗣✔ zvládol/la':'🗣✖ nezvládol/la'):''}</span></div>
+    <ol style="margin:8px 0 6px 18px;padding:0;font-size:13.5px;">${p.questions.map(q=>`<li style="margin-bottom:4px;">${esc(q.q)}<details><summary style="font-size:12px;">očakávaná odpoveď</summary><div style="font-size:12.5px;color:#085041;background:#E1F5EE;border-radius:6px;padding:5px 8px;">${esc(q.a)}</div></details></li>`).join('')}</ol>
+    ${p.aiErr?`<div style="font-size:11.5px;color:#BA7517;">Otázky sú všeobecné (AI: ${esc(p.aiErr)}).</div>`:''}
+    <div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center;"><input type="text" id="orn-${p.id}" maxlength="300" placeholder="Poznámka" value="${esc(d?d.note:'')}" style="flex:1;min-width:140px;"><button class="btn-s" type="button" onclick="oralSave('${p.id}','${r.exId}','ok')">✔ Zvládol/la</button><button class="btn-s" type="button" onclick="oralSave('${p.id}','${r.exId}','fail')">✖ Nezvládol/la</button><button class="btn-s" type="button" onclick="oralSave('${p.id}','${r.exId}',null)">Zrušiť</button></div></div>`}).join('')+
+  `<div style="display:flex;gap:8px;margin-top:6px;"><button class="btn-s" type="button" onclick="printOral()">Vytlačiť lístky</button></div><div style="font-size:11.5px;color:#6B7280;margin-top:6px;">Ak žiak postup nezvládol, zváž ručnú úpravu známky kliknutím na jeho bunku v tabuľke.</div>`;
+}
+async function oralSave(sid,exId,result){
+  try{
+    const note=(document.getElementById('orn-'+sid)||{}).value||'';
+    await tApi('oralResult',{classId:T.data.cls.id,studentId:sid,exId,result,note});
+    await loadTeacher(T.data.cls.id);
+    const el=document.getElementById('orr-'+sid);if(el)el.textContent=result==='ok'?'🗣✔ zvládol/la':result==='fail'?'🗣✖ nezvládol/la':'';
+  }catch(e){alert(e.message);}
+}
+function printOral(){
+  const r=window.__oral;if(!r)return;
+  const w=window.open('','_blank');if(!w){alert('Prehliadač zablokoval nové okno.');return;}
+  w.document.write('<!doctype html><meta charset="utf-8"><title>Ústne preskúšanie</title><style>body{font-family:sans-serif;font-size:14px}.c{border:1px solid #888;padding:10px 14px;margin:0 0 14px;page-break-inside:avoid}.a{color:#085041;font-size:12px}</style>'+
+    r.picked.map(p=>`<div class="c"><b>${esc(p.name)}</b> · cvičenie ${esc(r.exId)} · známka ${p.grade}<ol>${p.questions.map(q=>`<li>${esc(q.q)}<div class="a">Očakávané: ${esc(q.a)}</div></li>`).join('')}</ol>Zvládol/la: ☐ áno &nbsp; ☐ nie &nbsp; Poznámka: ______________________</div>`).join(''));
+  w.document.close();w.focus();w.print();
+}
+
+/* ---------- PIN-y žiakov (učiteľ) ---------- */
+function pinModal(html){
+  let m=document.getElementById('pin-modal');
+  if(!m){m=document.createElement('div');m.id='pin-modal';m.style.cssText='position:fixed;inset:0;background:rgba(38,33,92,.55);display:flex;align-items:flex-start;justify-content:center;padding:4vh 12px;overflow:auto;z-index:1000;';m.onclick=e=>{if(e.target===m)closePinModal();};document.body.appendChild(m);}
+  m.innerHTML=`<div style="background:#fff;border-radius:14px;padding:18px 20px;max-width:580px;width:100%;">${html}</div>`;
+}
+function closePinModal(){const m=document.getElementById('pin-modal');if(m)m.remove();window.__pins=null;}
+function openPinDialog(){
+  const d=T.data,cls=d.cls,has=d.pinHas||{},studs=studentsOf(cls),missing=studs.filter(s=>!has[s.id]).length;
+  const td='padding:4px 6px;border-bottom:.5px solid #E4E1F0;';
+  pinModal(`<div style="font-size:15px;font-weight:500;margin-bottom:6px;">PIN-y žiakov — ${esc(cls.name)}</div>
+    <div style="font-size:12.5px;color:#6B7280;margin-bottom:10px;">Žiaci bez PIN-u: <b>${missing}</b> z ${studs.length}. PIN sa zobrazí len raz, v databáze ostane iba hash. Ak ho žiak zabudne, vytvor mu nový. PIN platí vo všetkých projektoch, ktoré zdieľajú túto databázu.</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px;">
+      <button class="btn-p" type="button" style="padding:9px 14px;font-size:13px;" onclick="genPins('missing')">Vytvoriť chýbajúce PIN-y</button>
+      <button class="btn-s" type="button" onclick="if(confirm('Všetky doterajšie PIN-y prestanú platiť. Pokračovať?'))genPins('all')">Nové PIN-y pre všetkých</button>
+      <button class="btn-s" type="button" onclick="closePinModal()">Zavrieť</button></div>
+    <table style="width:100%;border-collapse:collapse;font-size:13px;">${studs.map(s=>`<tr><td style="${td}">${esc(s.name)}</td><td style="${td}">${has[s.id]?'✔ má PIN':'<span style="color:#A32D2D;">chýba</span>'}</td><td style="${td}text-align:right;"><button class="btn-s" type="button" style="padding:3px 10px;" onclick="genPins('one','${s.id}')">Nový PIN</button></td></tr>`).join('')}</table>`);
+}
+async function genPins(mode,sid){
+  try{const r=await tApi('pinsGen',{classId:T.data.cls.id,mode,studentId:sid});await loadTeacher(T.data.cls.id);showPins(r);}
+  catch(e){alert(e.message);}
+}
+function showPins(r){
+  if(!r.pins.length){pinModal('<div style="font-size:14px;margin-bottom:12px;">Všetci žiaci už majú PIN. Ak chceš nový, použi „Nový PIN“ pri žiakovi.</div><button class="btn-s" type="button" onclick="closePinModal()">Zavrieť</button>');return;}
+  window.__pins=r;
+  const td='padding:5px 8px;border-bottom:.5px solid #E4E1F0;';
+  pinModal(`<div style="font-size:15px;font-weight:500;margin-bottom:6px;">Nové PIN-y — ${esc(r.className)}</div>
+    <div class="save-note sn-bad" style="margin-bottom:10px;">Zobrazia sa len teraz. Vytlač ich alebo stiahni a až potom okno zatvor. Žiakom ich odovzdaj osobne.</div>
+    <table style="width:100%;border-collapse:collapse;font-size:14px;">${r.pins.map(p=>`<tr><td style="${td}">${esc(p.name)}</td><td style="${td}font-family:monospace;font-size:18px;letter-spacing:4px;text-align:right;">${esc(p.pin)}</td></tr>`).join('')}</table>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;"><button class="btn-p" type="button" style="padding:9px 14px;font-size:13px;" onclick="printPins()">Vytlačiť lístky</button><button class="btn-s" type="button" onclick="pinsCsv()">Stiahnuť CSV</button><button class="btn-s" type="button" onclick="closePinModal()">Zavrieť</button></div>`);
+}
+function printPins(){
+  const r=window.__pins;if(!r)return;const code=(T.data.cls&&T.data.cls.code)||'';
+  const w=window.open('','_blank');if(!w){alert('Prehliadač zablokoval nové okno. Povoľ vyskakovacie okná alebo použi CSV.');return;}
+  w.document.write(`<!doctype html><meta charset="utf-8"><title>PIN-y</title><style>body{font-family:sans-serif}.c{display:inline-block;width:46%;margin:1%;border:1px dashed #888;padding:10px 12px;box-sizing:border-box}.p{font:bold 26px monospace;letter-spacing:6px}</style>`+
+    r.pins.map(p=>`<div class="c"><div>${esc(r.className)} · <b>${esc(p.name)}</b></div><div>Kód triedy: <b>${esc(code)}</b></div><div>Tvoj osobný PIN:</div><div class="p">${esc(p.pin)}</div><div style="font-size:11px;color:#555">Nikomu ho nedávaj.</div></div>`).join(''));
+  w.document.close();w.focus();w.print();
+}
+function pinsCsv(){
+  const r=window.__pins;if(!r)return;const code=(T.data.cls&&T.data.cls.code)||'';
+  const q=v=>'"'+String(v).replace(/"/g,'""')+'"';
+  const txt='\ufeff'+['Meno;PIN;Trieda;Kód triedy',...r.pins.map(p=>[p.name,p.pin,r.className,code].map(q).join(';'))].join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:'text/csv;charset=utf-8'}));a.download='pin-y-'+String(r.className).replace(/[^a-zA-Z0-9]+/g,'-')+'.csv';document.body.appendChild(a);a.click();a.remove();
+}
+
+
+
+function renderTeacher(){
+  const root=document.getElementById('t-root');if(!root)return;
+
+  if(!T.pw){
+    root.innerHTML=`<div class="t-login form-card" style="padding:22px;">
+      <div style="font-size:15px;font-weight:500;margin-bottom:4px;"><i class="ti ti-lock"></i> Učiteľský prehľad</div>
+      <div style="font-size:12.5px;color:var(--color-text-secondary);">Zadaj heslo učiteľa.</div>
+      <input type="password" id="t-pw" placeholder="Heslo" onkeydown="if(event.key==='Enter')teacherLogin()">
+      ${T.err?`<div class="save-note sn-bad">${esc(T.err)}</div>`:''}
+      <button class="btn-p" type="button" onclick="teacherLogin()" style="margin:8px auto 0;">Prihlásiť</button>
+    </div>`;
+    return;
+  }
+  if(!T.data){
+    if(!T.loading&&!T.err){loadTeacher();return;}
+    root.innerHTML=T.loading
+      ?'<div class="empty"><i class="ti ti-loader"></i>Načítavam…</div>'
+      :`<div class="t-login"><div class="save-note sn-bad">${esc(T.err)}</div><div style="display:flex;gap:8px;justify-content:center;margin-top:8px;"><button class="btn-s" type="button" onclick="T.err='';loadTeacher()">Skúsiť znova</button><button class="btn-s" type="button" onclick="teacherLogout()">Odhlásiť</button></div></div>`;
+    return;
+  }
+
+  const d=T.data;
+  const opts=d.classes.map(c=>`<option value="${c.id}" ${d.cls&&c.id===d.cls.id?'selected':''}>${esc(c.name)}${c.id===d.activeId?' ✓ aktívna':''} (${c.count})</option>`).join('');
+  const toolbar=`<div class="t-bar">
+      ${d.classes.length?`<select onchange="loadTeacher(this.value)">${opts}</select>`:''}
+      <button class="btn-s" type="button" onclick="loadTeacher()"><i class="ti ti-refresh"></i> Obnoviť</button>
+      <button class="btn-p" type="button" style="padding:9px 16px;font-size:13px;" onclick="openClassDialog('new')"><i class="ti ti-users-plus"></i> Nová trieda</button>
+      ${d.cls?`<button class="btn-s" type="button" onclick="openClassDialog('edit')"><i class="ti ti-edit"></i> Upraviť zoznam</button>`:''}
+      ${d.cls?`<button class="btn-s" type="button" onclick="openOralDialog()"><i class="ti ti-microphone"></i> Ústne preskúšanie</button>`:''}
+      ${d.cls?`<button class="btn-s" type="button" onclick="openPinDialog()"><i class="ti ti-lock"></i> PIN-y žiakov${(()=>{const m=studentsOf(d.cls).filter(x=>!(d.pinHas||{})[x.id]).length;return m?` <span style="color:#A32D2D;">(chýba ${m})</span>`:'';})()}</button>`:''}
+      ${d.cls&&d.cls.id!==d.activeId?`<button class="btn-s" type="button" onclick="setActiveClass()"><i class="ti ti-check"></i> Nastaviť ako aktívnu</button>`:''}
+      ${d.cls?`<button class="btn-s" type="button" onclick="exportCsv()"><i class="ti ti-file-spreadsheet"></i> Export do CSV</button>`:''}
+      <button class="btn-s" type="button" onclick="teacherLogout()"><i class="ti ti-logout"></i> Odhlásiť</button>
+    </div>
+    ${d.cls&&d.cls.code?`<div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 10px;font-size:13px;"><span><i class="ti ti-key"></i> Kód triedy pre žiakov:</span><strong style="font-size:18px;letter-spacing:3px;">${esc(d.cls.code)}</strong><button class="btn-s" type="button" onclick="copyCode()"><i class="ti ti-copy"></i> Kopírovať</button><button class="btn-s" type="button" onclick="newClassCode()"><i class="ti ti-refresh"></i> Nový kód</button></div>`:''}
+    ${T.err?`<div class="save-note sn-bad" style="margin-bottom:10px;">${esc(T.err)}</div>`:''}`;
+
+  if(!d.cls){
+    root.innerHTML=toolbar+`<div class="empty"><i class="ti ti-school"></i>Zatiaľ nie je vytvorená žiadna trieda.<br>Klikni na „Nová trieda“ a vlož zoznam žiakov.</div>`;
+    return;
+  }
+
+  const studs=studentsOf(d.cls);
+  let done=0,sumG=0;
+  const rows=studs.map((s,i)=>{
+    let myDone=0,mySum=0;
+    const tds=GEX().map(ex=>{
+      const c=cellFor(s.id,ex.id);
+      let inner;
+      if(c.state==='ok'&&c.grade){
+        myDone++;mySum+=c.grade;done++;sumG+=c.grade;
+        const sub=[c.ovr?'✎':'',c.multi?'⚠':'',c.review?'🚩':'',c.sim?'🔁':'',c.oral==='ok'?'🗣✔':c.oral==='fail'?'🗣✖':'',c.team?'👥':''].filter(Boolean).join(' ');
+        inner=`<span style="color:${GTC[c.grade]};">${c.grade}</span>${sub?`<span class="mx-sub">${sub}</span>`:''}`;
+      }else if(c.state==='pending'){inner='<span class="mx-pend">…</span>';}
+      else{inner='<span class="mx-none">–</span>';}
+      const tip=c.state==='ok'?`Známka ${c.grade}${c.total!=null?' · '+c.total+' b.':''}${c.ovr?' (ručne)':''}`:(c.state==='pending'?'Čaká na ručné hodnotenie':'Neodovzdané');
+      return`<td class="mx-c" title="${tip}" onclick="openCell('${s.id}',${ex.id})">${inner}</td>`;
+    }).join('');
+    const avg=myDone?(mySum/myDone).toFixed(1):'–';
+    return`<tr><td class="mx-n">${i+1}</td><td class="mx-name">${esc(s.name)}</td>${tds}<td class="mx-sum">${myDone}/${GEX().length}</td><td class="mx-sum" style="color:var(--color-text-primary);">${avg}</td></tr>`;
+  }).join('');
+
+  const classAvg=done?(sumG/done).toFixed(1):'–';
+  const stats=`<div class="stat-grid">
+      <div class="stat"><div class="slbl">Žiaci v triede</div><div class="sval">${studs.length}</div></div>
+      <div class="stat"><div class="slbl">Vyplnené bunky</div><div class="sval">${done}<span style="font-size:13px;font-weight:400;"> / ${studs.length*GEX().length}</span></div></div>
+      <div class="stat"><div class="slbl">Priemerná známka</div><div class="sval">${classAvg}</div></div>
+    </div>`;
+  const legend=`<div style="font-size:11.5px;color:var(--color-text-secondary);margin:-6px 0 14px;">Klikni na bunku pre detail, komentár žiaka a ručnú zmenu známky. &nbsp; ✎ ručne upravená &nbsp; ⚠ viac odovzdaní toho istého cvičenia &nbsp; 🚩 pokus o ovplyvnenie AI (výsledok obmedzený) &nbsp; 🔁 podobné odovzdanie iného žiaka alebo tímu &nbsp; 🗣✔/🗣✖ ústne preskúšanie &nbsp; ★ najlepší pokus (z neho je známka) &nbsp; 👥 tímová práca &nbsp; … čaká na ručné hodnotenie</div>`;
+  const heads=GEX().map(ex=>`<th title="${esc(ex.short)}">${ex.id}</th>`).join('');
+  root.innerHTML=toolbar+stats+legend+`<div class="mx-wrap"><table class="mx">
+      <thead><tr><th>#</th><th style="text-align:left;">Žiak</th>${heads}<th>Hotovo</th><th>Priem.</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+}
+
+function openCell(sid,exId){
+  const d=T.data;
+  const s=d.cls.students.find(x=>x.id===sid);
+  const ex=EX.find(e=>String(e.id)===String(exId));
+  const c=cellFor(sid,exId);
+  const nameOf=id=>(d.cls.students.find(x=>x.id===id)||{}).name||id;
+  document.getElementById('d-title').innerText=`${s.name} — Cvičenie ${exId}`;
+
+  const subsHtml=c.cands.length?c.cands.map(rec=>{
+    const best=bestAttempt(rec);
+    const roles=[...rec.attempts].reverse().map(a=>a.roles).find(Boolean)||{};
+    const members=rec.members.map(id=>esc(nameOf(id))+(roles[id]?` <em style="color:var(--color-text-tertiary);">(${esc(roles[id])})</em>`:'')).join(', ');
+    const attBody=a=>a.pending?'':`<div class="rs" style="margin:6px 0;"><div class="rst">Zhrnutie AI</div><p>${esc(a.summary)}</p></div><div class="rs rs-g"><div class="rst">Silné stránky</div><p>${esc(a.strengths)}</p></div><div class="rs rs-r"><div class="rst">Na zlepšenie</div><p>${esc(a.improvements)}</p></div>${a.comm?`<div class="rs"><div class="rst">Komentár žiaka k tomuto pokusu</div><p style="white-space:pre-wrap;">${esc(a.comm)}</p></div>`:''}`;
+    const atts=[...rec.attempts].reverse().map(a=>`<details class="att-d"><summary class="att-row" style="cursor:pointer;"><span>${esc(a.date)} ${esc(a.time)}</span><span>${a.pending?'<em style="color:#BA7517;">čaká na ručné hodnotenie</em>'+(a.err?` <span style="color:#A32D2D;font-size:11px;">(${esc(a.err)})</span>`:''):`${a.total} b. · známka <strong style="color:${GTC[a.grade]};">${a.grade}</strong>${a===best?' ★':''}${a.simFlag?' <span style="color:#BA7517;font-weight:500;" title="'+esc((a.sim||[]).map(x=>x.who.join(', ')+': '+(x.kinds.includes('img')?'obrázky '+x.img+'/'+x.of:'')+(x.kinds.length>1?', ':'')+(x.kinds.includes('text')?'komentár '+x.text+' %':'')).join(' | '))+'">🔁 podobné: '+esc((a.sim||[]).map(x=>x.who.join(', ')).join('; '))+'</span>':''}${a.review?' <span style="color:#A32D2D;font-weight:500;">🚩 na kontrolu'+(a.aiTotal?' (AI: '+a.aiTotal+' b.)':'')+'</span>':a.flags?' <span title="'+esc(a.flags.join(', '))+'">ℹ</span>':''}`}</span></summary>${attBody(a)}</details>`).join('');
+    const bars=best?ex.criteria.map(cr=>{const sc=best.criteria&&best.criteria[cr.k]!==undefined?best.criteria[cr.k]:Math.round((best.total/100)*cr.m);const pct=Math.round((sc/cr.m)*100);const col=pct>=75?'#1D9E75':pct>=50?'#534AB7':pct>=35?'#BA7517':'#E24B4A';return`<div class="crit-row"><div class="cl">${esc(cr.n)}</div><div class="cb"><div class="cf" style="width:${pct}%;background:${col};"></div></div><div class="cn">${esc(sc)}/${cr.m}</div></div>`}).join(''):'';
+    const lastA=rec.attempts[rec.attempts.length-1];
+    const comm=(best&&best.comm)||(lastA&&lastA.comm)||'';
+    const link=[...rec.attempts].reverse().map(a=>a.link).find(Boolean);
+    return`<div class="cell-sub">
+      <div style="font-size:12.5px;margin-bottom:6px;"><strong>${rec.members.length>1?'Tím':'Samostatne'}:</strong> ${members}</div>
+      ${atts}
+      ${best?`<div class="rs" style="margin-top:10px;"><div class="rst">Zhrnutie AI (najlepší pokus ★)</div><p>${esc(best.summary)}</p></div>
+        <div class="rs"><div class="rst">Kritériá</div>${bars}</div>
+        <div class="rs rs-g"><div class="rst">Silné stránky</div><p>${esc(best.strengths)}</p></div>
+        <div class="rs rs-r"><div class="rst">Na zlepšenie</div><p>${esc(best.improvements)}</p></div>
+        <div style="font-size:12px;color:var(--color-text-secondary);">Splnené ${best.ckN}/${best.ckT} · súborov ${best.fc}</div>`:''}
+      ${comm?`<div class="rs" style="margin-top:8px;"><div class="rst">Komentár žiaka</div><p style="white-space:pre-wrap;">${esc(comm)}</p></div>`:''}
+      ${link?`<div style="font-size:13px;margin-top:6px;"><i class="ti ti-brand-google-drive"></i> <a href="${esc(link)}" target="_blank" rel="noopener noreferrer">Súbory na Google Drive</a></div>`:''}
+      <button type="button" class="btn-s" style="margin-top:8px;font-size:12px;padding:6px 12px;" onclick="deleteSub('${esc(rec.key)}')"><i class="ti ti-trash"></i> Zmazať toto odovzdanie</button>
+    </div>`;
+  }).join(''):'<div style="font-size:13px;color:var(--color-text-secondary);margin-bottom:10px;">Toto cvičenie zatiaľ nebolo odovzdané.</div>';
+
+  const cur=c.ovr?c.ovr.grade:'';
+  document.getElementById('d-body').innerHTML=`
+    <div style="font-size:13px;margin-bottom:10px;"><strong>Cvičenie:</strong> ${esc(ex.title)}</div>
+    ${subsHtml}
+    <div class="ovr-box">
+      <div class="rst">Ručná známka pre: ${esc(s.name)}</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:6px;">
+        <select id="ovr-grade" style="width:auto;">
+          <option value="">— bez ručnej zmeny —</option>
+          ${[1,2,3,4,5].map(g=>`<option value="${g}" ${String(cur)===String(g)?'selected':''}>${g} – ${GL[g]}</option>`).join('')}
+        </select>
+        <input type="text" id="ovr-note" maxlength="300" placeholder="Poznámka (nepovinné)" value="${esc(c.ovr?c.ovr.note:'')}" style="flex:1;min-width:180px;">
+      </div>
+      <div style="font-size:11.5px;color:var(--color-text-secondary);margin:6px 0;">Platí len pre tohto žiaka (užitočné pri tímovej práci s nerovným podielom). Ručná známka má prednosť pred hodnotením AI.</div>
+      <button type="button" class="btn-p" style="padding:8px 16px;font-size:13px;" onclick="saveOverride('${sid}',${exId})"><i class="ti ti-device-floppy"></i> Uložiť</button>
+    </div>`;
+  document.getElementById('d-modal').classList.add('active');
+}
+
+async function saveOverride(sid,exId){
+  const g=document.getElementById('ovr-grade').value;
+  const note=document.getElementById('ovr-note').value;
+  try{
+    await tApi('override',{classId:T.data.cls.id,studentId:sid,exId:String(exId),grade:g===''?null:parseInt(g),note});
+    closeD();await loadTeacher();
+  }catch(e){alert(e.message);}
+}
+
+async function deleteSub(key){
+  if(!confirm('Naozaj zmazať toto odovzdanie (aj všetky pokusy)? Nedá sa vrátiť späť.'))return;
+  try{await tApi('deleteSubmission',{classId:T.data.cls.id,key});closeD();await loadTeacher();}
+  catch(e){alert(e.message);}
+}
+
+function closeD(){document.getElementById('d-modal').classList.remove('active');}
+
+let clsMode='new';
+function openClassDialog(mode){
+  clsMode=mode;
+  const edit=mode==='edit'&&T.data&&T.data.cls;
+  document.getElementById('cls-title').innerText=edit?'Upraviť zoznam žiakov':'Nová trieda';
+  document.getElementById('cls-name').value=edit?T.data.cls.name:'';
+  document.getElementById('cls-lines').value=edit?T.data.cls.students.map(s=>s.name).join('\n'):'';
+  document.getElementById('cls-active-wrap').style.display=edit?'none':'flex';
+  document.getElementById('cls-active').checked=true;
+  document.getElementById('cls-del').style.display=edit?'':'none';
+  document.getElementById('cls-hint').innerHTML=edit
+    ?'<strong>Poradie nemeň</strong> — odovzdania sú viazané na miesto v zozname. Meno môžeš opraviť, nového žiaka pridať na koniec; prázdny riadok = uvoľnené miesto.'
+    :'Tip: skopíruj stĺpec s menami z Excelu a vlož ho sem. Pre nový školský rok vytvor novú triedu — staré známky ostanú uložené v pôvodnej triede.';
+  updateClassCount();
+  document.getElementById('cls-modal').classList.add('active');
+}
+function closeClassDialog(){document.getElementById('cls-modal').classList.remove('active');}
+function classLines(){
+  const lines=document.getElementById('cls-lines').value.split(/\r?\n/).map(l=>l.trim());
+  while(lines.length&&!lines[lines.length-1])lines.pop();
+  return lines;
+}
+function updateClassCount(){document.getElementById('cls-count').innerText=`(${classLines().filter(Boolean).length} / 40)`;}
+
+async function saveClassDialog(){
+  const name=document.getElementById('cls-name').value.trim();
+  const lines=classLines();
+  if(!name){alert('Zadaj názov triedy.');return;}
+  if(!lines.filter(Boolean).length){alert('Vlož aspoň jedného žiaka.');return;}
+  if(lines.length>40){alert('Maximálne 40 žiakov.');return;}
+  try{
+    const payload={name,lines};
+    if(clsMode==='edit')payload.id=T.data.cls.id;else payload.setActive=document.getElementById('cls-active').checked;
+    const r=await tApi('saveClass',payload);
+    closeClassDialog();await loadTeacher(r.id);
+  }catch(e){alert(e.message);}
+}
+
+async function deleteClassDialog(){
+  const c=T.data.cls;
+  const pr=(T.data.projects||[]).join(', ');
+  if(!confirm(`Naozaj zmazať triedu „${c.name}“ vrátane všetkých známok${pr?' vo všetkých projektoch ('+pr+')':''}? Nedá sa vrátiť späť. Pred zmazaním si urob export do CSV.`))return;
+  try{await tApi('deleteClass',{classId:c.id});closeClassDialog();T.classId='';await loadTeacher('');}
+  catch(e){alert(e.message);}
+}
+
+function copyCode(){
+  const c=T.data&&T.data.cls&&T.data.cls.code;if(!c)return;
+  if(navigator.clipboard)navigator.clipboard.writeText(c).catch(()=>{});
+}
+async function newClassCode(){
+  if(!confirm('Vytvoriť nový kód triedy? Starý kód prestane platiť a žiaci budú musieť zadať nový.'))return;
+  try{await tApi('newCode',{classId:T.data.cls.id});await loadTeacher();}
+  catch(e){alert(e.message);}
+}
+async function setActiveClass(){
+  try{await tApi('setActive',{classId:T.data.cls.id});await loadTeacher();}
+  catch(e){alert(e.message);}
+}
+
+function exportCsv(){
+  const d=T.data;
+  const q=v=>`"${String(v??'').replace(/"/g,'""')}"`;
+  const lines=[['Žiak',...GEX().map(e=>'Cv. '+e.id),'Hotovo','Priemer'].map(q).join(';')];
+  studentsOf(d.cls).forEach(s=>{
+    const gs=GEX().map(ex=>{const c=cellFor(s.id,ex.id);return c.state==='ok'&&c.grade?c.grade:'';});
+    const nums=gs.filter(x=>x!=='');
+    const avg=nums.length?(nums.reduce((a,b)=>a+b,0)/nums.length).toFixed(2).replace('.',','):'';
+    lines.push([q(s.name),...gs,nums.length,avg].join(';'));
+  });
+  const blob=new Blob(['\ufeff'+lines.join('\r\n')],{type:'text/csv;charset=utf-8'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=`flpad_znamky_${slugify(d.cls.name)}.csv`;
+  document.body.appendChild(a);a.click();a.remove();URL.revokeObjectURL(url);
+}
+
+document.addEventListener('click',e=>{
+  if(e.target===document.getElementById('d-modal'))closeD();
+  if(e.target===document.getElementById('cls-modal'))closeClassDialog();
+});
+
+// ============================================================
+// Štatistiky cvičení
+// ============================================================
+function renderOverview(){
+  const statsEl=document.getElementById('ov-stats'),el=document.getElementById('ov-bars');
+  if(!statsEl||!el)return;
+  if(!T.pw||!T.data||!T.data.cls){
+    statsEl.innerHTML='';
+    el.innerHTML=`<div class="empty"><i class="ti ti-chart-bar" aria-hidden="true"></i>Štatistiky sa zobrazia po prihlásení v záložke „Učiteľský prehľad“.</div>`;
+    return;
+  }
+  const studs=studentsOf(T.data.cls);
+  let total=0;
+  const per=GEX().map(ex=>{
+    const cells=studs.map(s=>cellFor(s.id,ex.id)).filter(c=>c.state==='ok'&&c.grade);
+    total+=cells.length;
+    const withPct=cells.filter(c=>c.total!=null);
+    return{ex,n:cells.length,avgG:cells.length?cells.reduce((a,c)=>a+c.grade,0)/cells.length:null,avgP:withPct.length?Math.round(withPct.reduce((a,c)=>a+c.total,0)/withPct.length):null};
+  });
+  statsEl.innerHTML=`<div class="stat"><div class="slbl">Žiaci</div><div class="sval">${studs.length}</div></div>
+    <div class="stat"><div class="slbl">Ohodnotených odovzdaní</div><div class="sval">${total}</div></div>`;
+  const dot=ex=>`<div class="ex-dot" style="background:${ex.color};color:${ex.tc};width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><i class="ti ${ex.ic}" style="font-size:12px;" aria-hidden="true"></i></div>`;
+  el.innerHTML=per.map(p=>{
+    if(!p.n)return`<div class="ov-row" style="opacity:.45;"><div class="ov-n">${p.ex.id}</div>${dot(p.ex)}<div class="ov-name">${p.ex.short}</div><span class="badge" style="background:var(--color-background-secondary);color:var(--color-text-secondary);font-size:10px;flex-shrink:0;">0 / ${studs.length}</span></div>`;
+    const g=Math.round(p.avgG);
+    return`<div class="ov-row"><div class="ov-n">${p.ex.id}</div>${dot(p.ex)}<div class="ov-name">${p.ex.short}</div><span class="badge bs" style="font-size:10px;flex-shrink:0;">${p.n} / ${studs.length}</span><div class="ov-bw"><div class="ov-bf" style="width:${p.avgP!=null?p.avgP:0}%;"></div></div><div class="ov-pts" style="color:${GTC[g]};width:auto;min-width:90px;">${p.avgP!=null?p.avgP+' b. · ':''}Ø ${p.avgG.toFixed(1)}</div></div>`;
+  }).join('');
+}
+
+loadConfig();
+renderSidebar();renderTeacher();renderOverview();
+</script>
+
+</body>
+</html>
